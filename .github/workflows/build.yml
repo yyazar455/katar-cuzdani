@@ -27,44 +27,227 @@ jobs:
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Cebimde Katar","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
 
-          # Simge (varsa)
+          # Uygulama simgesi (repoda assets/*.png varsa)
           if ls ../assets/*.png >/dev/null 2>&1; then
             mkdir assets && cp ../assets/*.png assets/
             npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
-          else
-            echo "assets/*.png yok, varsayilan simge kullanilacak"
           fi
 
-          # Bildirim ikonu (dosya gerekmez, burada uretiliyor)
+          # Bildirim ikonu
           mkdir -p android/app/src/main/res/drawable
           cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFFFF"
-                  android:pathData="M12,3a9,9 0,1 0,9 9c0,-0.46 -0.04,-0.92 -0.1,-1.36a5.39,5.39 0,0 1,-4.4 2.26a5.4,5.4 0,0 1,-5.4 -5.4c0,-1.81 0.89,-3.42 2.26,-4.4C12.92,3.04 12.46,3 12,3z"/>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:pathData="M12,3a9,9 0,1 0,9 9c0,-0.46 -0.04,-0.92 -0.1,-1.36a5.39,5.39 0,0 1,-4.4 2.26a5.4,5.4 0,0 1,-5.4 -5.4c0,-1.81 0.89,-3.42 2.26,-4.4C12.92,3.04 12.46,3 12,3z"/>
           </vector>
           XML
-          sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_vakit.xml
 
-          # Native Java (varsa) + servis/receiver sadece Java varsa eklenir
-          D=android/app/src/main/java/com/orjinaladam/katarcuzdani
-          HAS_NATIVE=0
-          if ls ../native/*.java >/dev/null 2>&1; then
-            mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
-          fi
-          # Ezan sesi (varsa)
+          # Ezan sesi (repoda native/ezan.mp3 varsa)
           if [ -f ../native/ezan.mp3 ]; then
-            mkdir -p android/app/src/main/res/raw && cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
+            mkdir -p android/app/src/main/res/raw
+            cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
           fi
+
+          # Native Java dosyalari (dosya eklemeye gerek yok, burada uretiliyor)
+          D=android/app/src/main/java/com/orjinaladam/katarcuzdani
+          mkdir -p $D
+
+          cat > $D/MainActivity.java <<'JAVA'
+          package com.orjinaladam.katarcuzdani;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(VakitServisi.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
+
+          cat > $D/VakitServisi.java <<'JAVA'
+          package com.orjinaladam.katarcuzdani;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Build;
+          import com.getcapacitor.JSArray;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "VakitServisi")
+          public class VakitServisi extends Plugin {
+
+              @PluginMethod
+              public void start(PluginCall call) {
+                  try {
+                      JSArray items = call.getArray("items");
+                      Context c = getContext();
+                      c.getSharedPreferences("vakit", 0).edit()
+                          .putString("items", items == null ? "[]" : items.toString())
+                          .putBoolean("on", true).apply();
+                      startSvc(c);
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject(String.valueOf(e.getMessage()));
+                  }
+              }
+
+              @PluginMethod
+              public void stop(PluginCall call) {
+                  Context c = getContext();
+                  c.getSharedPreferences("vakit", 0).edit().putBoolean("on", false).apply();
+                  c.stopService(new Intent(c, VakitService.class));
+                  call.resolve();
+              }
+
+              static void startSvc(Context c) {
+                  Intent i = new Intent(c, VakitService.class);
+                  if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+                  else c.startService(i);
+              }
+          }
+          JAVA
+
+          cat > $D/VakitService.java <<'JAVA'
+          package com.orjinaladam.katarcuzdani;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.IBinder;
+          import android.os.Looper;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class VakitService extends Service {
+              static final String CH = "vakit_sure";
+              static final int ID = 7;
+              final Handler h = new Handler(Looper.getMainLooper());
+              boolean started = false;
+
+              final Runnable tick = new Runnable() {
+                  @Override public void run() {
+                      refresh();
+                      h.postDelayed(this, 30000);
+                  }
+              };
+
+              @Override public IBinder onBind(Intent i) { return null; }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      NotificationChannel c = new NotificationChannel(CH, "Vakte kalan sure", NotificationManager.IMPORTANCE_LOW);
+                      c.setShowBadge(false);
+                      nm.createNotificationChannel(c);
+                  }
+                  Notification n = build("Namaz vakitleri", "Yukleniyor...", 0);
+                  try {
+                      if (Build.VERSION.SDK_INT >= 34)
+                          startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+                      else startForeground(ID, n);
+                  } catch (Exception e) {
+                      stopSelf();
+                      return START_NOT_STICKY;
+                  }
+                  h.removeCallbacks(tick);
+                  h.post(tick);
+                  return START_STICKY;
+              }
+
+              @Override
+              public void onDestroy() {
+                  h.removeCallbacks(tick);
+                  super.onDestroy();
+              }
+
+              Notification build(String title, String text, long when) {
+                  Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName());
+                  PendingIntent pi = PendingIntent.getActivity(this, 0, li,
+                      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                      ? new Notification.Builder(this, CH) : new Notification.Builder(this);
+                  b.setSmallIcon(R.drawable.ic_stat_vakit)
+                      .setContentTitle(title)
+                      .setContentText(text)
+                      .setStyle(new Notification.BigTextStyle().bigText(text))
+                      .setOngoing(true)
+                      .setOnlyAlertOnce(true)
+                      .setContentIntent(pi);
+                  if (when > 0 && Build.VERSION.SDK_INT >= 24) {
+                      b.setWhen(when).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
+                  }
+                  return b.build();
+              }
+
+              void refresh() {
+                  try {
+                      SharedPreferences sp = getSharedPreferences("vakit", 0);
+                      if (!sp.getBoolean("on", false)) { stopSelf(); return; }
+                      JSONArray a = new JSONArray(sp.getString("items", "[]"));
+                      long now = System.currentTimeMillis();
+                      JSONObject next = null;
+                      for (int i = 0; i < a.length(); i++) {
+                          JSONObject o = a.getJSONObject(i);
+                          if (o.getLong("t") > now && (next == null || o.getLong("t") < next.getLong("t"))) next = o;
+                      }
+                      String title, text; long when = 0;
+                      if (next == null) {
+                          title = "Namaz vakitleri";
+                          text = "Guncellemek icin uygulamayi ac";
+                      } else {
+                          String n = next.getString("n");
+                          when = next.getLong("t");
+                          long mins = Math.max(0, (when - now) / 60000);
+                          String sure = (mins >= 60 ? (mins / 60) + " sa " : "") + (mins % 60) + " dk";
+                          String hedef = n.equals("Ak\u015fam") ? "Iftara / Aksam ezanina" : n + " vaktine";
+                          title = hedef + " " + sure + " kaldi";
+                          text = next.getString("l") + "\n" + next.optString("b", "");
+                      }
+                      NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                      nm.notify(ID, build(title, text, when));
+                  } catch (Exception e) { }
+              }
+          }
+          JAVA
+
+          cat > $D/BootReceiver.java <<'JAVA'
+          package com.orjinaladam.katarcuzdani;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+
+          public class BootReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context ctx, Intent intent) {
+                  try {
+                      if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
+                          && ctx.getSharedPreferences("vakit", 0).getBoolean("on", false)) {
+                          VakitServisi.startSvc(ctx);
+                      }
+                  } catch (Exception e) { }
+              }
+          }
+          JAVA
 
           npx cap sync android
 
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
-          if [ "$HAS_NATIVE" = "1" ]; then
-            sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
-          fi
-
+          sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
