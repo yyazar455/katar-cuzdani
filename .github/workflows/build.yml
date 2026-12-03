@@ -23,7 +23,15 @@ jobs:
           npm init -y
           npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
           npm i -D @capacitor/assets
-          mkdir www && cp ../index.html www/index.html
+          mkdir www
+          if [ -f ../index.html ]; then
+            cp ../index.html www/index.html
+          elif [ -f "../son index.html" ]; then
+            cp "../son index.html" www/index.html
+          else
+            echo "HATA: index.html bulunamadi!" && exit 1
+          fi
+
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Cebimde Katar","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
 
@@ -47,7 +55,7 @@ jobs:
             cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
           fi
 
-          # Native Java dosyalari (dosya eklemeye gerek yok, burada uretiliyor)
+          # Native Java dosyalari
           D=android/app/src/main/java/com/orjinaladam/katarcuzdani
           mkdir -p $D
 
@@ -135,7 +143,6 @@ jobs:
               static final String CH = "vakit_sure";
               static final int ID = 7;
               final Handler h = new Handler(Looper.getMainLooper());
-              boolean started = false;
 
               final Runnable tick = new Runnable() {
                   @Override public void run() {
@@ -246,9 +253,50 @@ jobs:
 
           npx cap sync android
 
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
-          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
+          python3 - <<'PY'
+          import re
+
+          # 1. AndroidManifest.xml guncelleme
+          m_path = 'android/app/src/main/AndroidManifest.xml'
+          with open(m_path, 'r', encoding='utf-8') as f:
+              m = f.read()
+
+          perms = '''    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+          </manifest>'''
+
+          svc = '''        <service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse">
+                      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown" />
+                  </service>
+                  <receiver android:name=".BootReceiver" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                      </intent-filter>
+                  </receiver>
+              </application>'''
+
+          m = m.replace('</manifest>', perms).replace('</application>', svc)
+          with open(m_path, 'w', encoding='utf-8') as f:
+              f.write(m)
+
+          # 2. index.html icindeki VERSION degerini okuyup build.gradle'a yazma
+          with open('www/index.html', 'r', encoding='utf-8') as f:
+              html = f.read()
+          ver_match = re.search(r"VERSION\s*=\s*['"]([^'"]+)['"]", html)
+          ver = ver_match.group(1) if ver_match else '1.5.1'
+
+          g_path = 'android/app/build.gradle'
+          with open(g_path, 'r', encoding='utf-8') as f:
+              g = f.read()
+          g = re.sub(r'versionCode\s*=?\s*\d+', 'versionCode ${{ github.run_number }}', g)
+          g = re.sub(r'versionName\s*=?\s*["'][^"']+["']', f'versionName "{ver}"', g)
+          with open(g_path, 'w', encoding='utf-8') as f:
+              f.write(g)
+          PY
+
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
@@ -261,7 +309,8 @@ jobs:
         run: |
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export KS_PATH="$RUNNER_TEMP/release.jks"
-          printf '%s\n' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
+          printf '%s
+' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
           ./gradlew bundleRelease assembleRelease
       - uses: actions/upload-artifact@v4
         with:
@@ -270,4 +319,3 @@ jobs:
             app/android/app/build/outputs/bundle/release/app-release.aab
             app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: ignore
-          
