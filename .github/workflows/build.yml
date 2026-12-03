@@ -1,183 +1,60 @@
-
-set -Eeuo pipefail
-
-echo "===== APK BUILD START ====="
-
-# 1. Proje klasörü
-mkdir -p app
-cd app
-
-# 2. Node.js projesini oluştur
-npm init -y
-
-# 3. Capacitor 8 kurulumu
-npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
-npm install --save-dev @capacitor/assets
-
-# 4. Web uygulamasını hazırla
-mkdir -p www
-test -f ../index.html
-cp ../index.html www/index.html
-
-# 5. Capacitor ayarları
-cat > capacitor.config.json <<'EOF'
-{
-  "appId": "com.orjinaladam.katarcuzdani",
-  "appName": "Cebimde Katar",
-  "webDir": "www",
-  "plugins": {
-    "CapacitorHttp": {
-      "enabled": true
-    }
-  }
-}
-EOF
-
-# 6. Android projesini oluştur
-if [ ! -d android ]; then
-  npx cap add android
-fi
-
-# 7. Uygulama görselleri (varsa)
-mkdir -p assets
-
-if compgen -G "../assets/*.png" > /dev/null; then
-  cp ../assets/*.png assets/
-  npx capacitor-assets generate --android
-else
-  echo "PNG bulunamadı. Varsayılan Android ikonları kullanılacak."
-fi
-
-# 8. Native Java dosyaları
-D="android/app/src/main/java/com/orjinaladam/katarcuzdani"
-mkdir -p "$D"
-
-if compgen -G "../native/*.java" > /dev/null; then
-  cp ../native/*.java "$D/"
-fi
-
-# 9. Bildirim ikonu
-mkdir -p android/app/src/main/res/drawable
-
-if [ -f ../native/ic_stat_vakit.xml ]; then
-  cp ../native/ic_stat_vakit.xml \
-    android/app/src/main/res/drawable/
-fi
-
-# 10. Ezan sesi
-if [ -f ../native/ezan.mp3 ]; then
-  mkdir -p android/app/src/main/res/raw
-  cp ../native/ezan.mp3 \
-    android/app/src/main/res/raw/ezan.mp3
-fi
-
-# 11. Capacitor senkronizasyonu
-npx cap sync android
-
-# 12. AndroidManifest.xml izinleri ve servisleri
-python3 <<'PY'
-from pathlib import Path
-
-p = Path("android/app/src/main/AndroidManifest.xml")
-s = p.read_text()
-
-permissions = [
-    "android.permission.POST_NOTIFICATIONS",
-    "android.permission.SCHEDULE_EXACT_ALARM",
-    "android.permission.RECEIVE_BOOT_COMPLETED",
-    "android.permission.FOREGROUND_SERVICE",
-    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
-]
-
-for permission in permissions:
-    tag = f'<uses-permission android:name="{permission}" />'
-    if permission not in s:
-        s = s.replace("</manifest>", f"    {tag}\n</manifest>")
-
-service = """
-        <service
-            android:name=".VakitService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="prayer_times_countdown" />
-        </service>
-"""
-
-receiver = """
-        <receiver
-            android:name=".BootReceiver"
-            android:enabled="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
-"""
-
-if ".VakitService" not in s:
-    s = s.replace("</application>", service + "\n</application>")
-
-if ".BootReceiver" not in s:
-    s = s.replace("</application>", receiver + "\n</application>")
-
-p.write_text(s)
-PY
-
-# 13. Sürüm numarası
-sed -i 's/versionCode 1/versionCode 8/' android/app/build.gradle
-sed -i 's/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
-
-# 14. Release imzalama ayarları
-if [ -n "${KS_B64:-}" ]; then
-
-  echo "Release imzalama hazırlanıyor..."
-
-  echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-
-  export KS_PATH="$RUNNER_TEMP/release.jks"
-
-  if [ -z "${KS_PASS:-}" ] || \
-     [ -z "${KEY_ALIAS:-}" ] || \
-     [ -z "${KEY_PASS:-}" ]; then
-    echo "İmzalama bilgileri eksik!"
-    exit 1
-  fi
-
-  cat >> android/app/build.gradle <<'EOF'
-
-android {
-    signingConfigs {
-        release {
-            storeFile file(System.getenv('KS_PATH'))
-            storePassword System.getenv('KS_PASS')
-            keyAlias System.getenv('KEY_ALIAS')
-            keyPassword System.getenv('KEY_PASS')
-        }
-    }
-
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release
-        }
-    }
-}
-EOF
-
-fi
-
-# 15. Android derleme
-cd android
-chmod +x gradlew
-
-echo "===== DEBUG APK BUILD ====="
-./gradlew assembleDebug
-
-# 16. İmzalı APK (keystore varsa)
-if [ -n "${KS_B64:-}" ]; then
-  echo "===== RELEASE APK BUILD ====="
-  ./gradlew assembleRelease
-fi
-
-echo "===== APK BUILD SUCCESS ====="
+name: APK Derle
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: APK olustur
+        run: |
+          mkdir app && cd app
+          npm init -y
+          npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
+          npm i -D @capacitor/assets
+          mkdir www && cp ../index.html www/index.html
+          printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Cebimde Katar","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
+          npx cap add android
+          mkdir assets && cp ../assets/*.png assets/
+          npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan simge kullanilacak"
+          D=android/app/src/main/java/com/orjinaladam/katarcuzdani
+          mkdir -p $D android/app/src/main/res/drawable
+          cp ../native/*.java $D/
+          if [ -f ../native/ezan.mp3 ]; then mkdir -p android/app/src/main/res/raw && cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3; fi
+          cp ../native/ic_stat_vakit.xml android/app/src/main/res/drawable/
+          npx cap sync android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cebimde-katar-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Imzali surum
+        if: env.KS_B64 != ''
+        continue-on-error: true
+        working-directory: app/android
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export KS_PATH="$RUNNER_TEMP/release.jks"
+          printf '%s\n' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
+          ./gradlew bundleRelease assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cebimde-katar-release
+          path: |
+            app/android/app/build/outputs/bundle/release/app-release.aab
+            app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: ignore
