@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Katar Cüzdanı</title>
+<title>Cebimde Katar</title>
 <style>
 :root{--bg:#f7f4ee;--surface:#fff;--ink:#1b1a1c;--muted:#77716b;--accent:#7a1230;--on:#fff;--good:#1d6b44;--bad:#a8341f;--line:#e4ddd2;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -51,13 +51,48 @@ details{border-top:1px solid var(--line);padding:14px 0}
 summary{cursor:pointer;font-weight:600}
 details p{color:var(--muted);font-size:14px;margin:10px 0 0}
 details button{margin-top:12px}
+h1{display:flex;align-items:center;gap:10px}h1 svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.rate{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(145deg,#b02a50,#4a0c1f);border-radius:24px;padding:22px;margin:6px 0 16px;box-shadow:0 14px 30px rgba(74,12,31,.35)}
+.hero:before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c98c1e 70%);opacity:.9;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.hero:after{content:"";position:absolute;right:-8px;top:-20px;width:110px;height:110px;border-radius:50%;background:#7a1230;opacity:.95}
+.hero>*{position:relative;z-index:1;color:#fff!important}
+.hero b{font-size:44px;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:4px 0}
+.t li{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:13px 16px}
+.t li.next{background:var(--accent);color:var(--on);border-color:var(--accent);box-shadow:0 8px 18px rgba(122,18,48,.25)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.row small{display:block;color:var(--muted);font-size:12px}
+select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.sw{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;padding:0;border:0;flex:none}
+.sw:checked{background:var(--accent)}.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw:checked:after{left:21px}
+.ver{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+button,.btn{border-radius:999px;box-shadow:0 6px 16px rgba(122,18,48,.20);transition:transform .15s,box-shadow .15s,background .2s;-webkit-tap-highlight-color:transparent}
+button:active,.btn:active{transform:scale(.96);box-shadow:0 2px 6px rgba(122,18,48,.18)}
+.btn{display:inline-block;background:var(--accent);color:var(--on);padding:12px 22px;text-decoration:none;margin-top:12px}
+.chips button,li button,.theme,nav button,select{box-shadow:none}
+.chips button{padding:8px 18px}li button{padding:6px 14px}
+input,select{border-radius:16px}.hero,.rate,.t li{border-radius:22px}
+#p7 .card,.card{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:10px;box-shadow:none;font-size:16px}
+.card small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.back{background:transparent;color:var(--muted);box-shadow:none;padding:4px 0;margin-bottom:6px}
+.comp{position:relative;width:250px;height:250px;margin:22px auto 10px;border-radius:50%;border:2px solid var(--line);background:var(--surface);box-shadow:inset 0 6px 20px rgba(0,0,0,.12),0 10px 26px rgba(0,0,0,.12);transition:border-color .2s}
+.comp.ok{border-color:var(--good);box-shadow:0 0 0 6px rgba(29,107,68,.2)}
+.comp:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:10px solid var(--accent);border-top:0}
+#needle{position:absolute;inset:0;transition:transform .12s linear}
+#needle:before{content:"";position:absolute;left:50%;top:22px;margin-left:-14px;border:14px solid transparent;border-bottom:96px solid var(--accent);border-top:0;border-radius:4px}
+#needle:after{content:"🕋";position:absolute;left:50%;top:-4px;margin-left:-14px;font-size:26px}
+#qdeg{display:block;text-align:center;font-family:Georgia,serif;font-size:28px;margin:6px 0 14px}
+#chart svg{display:block;margin-top:14px}.ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.dot{fill:var(--accent)}.tx{font-size:11px;fill:var(--muted)}
+.chips button.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.gz{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+.gz h3{font:600 17px Georgia,serif;margin:0 0 2px}.gz .tag{font-size:12px;color:var(--accent)}.gz p{margin:6px 0 10px;color:var(--muted);font-size:14px}.gz a.btn{margin:0;padding:8px 16px;font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Katar Cüzdanı</h1><div class="hb"><button class="theme" id="gear" type="button" aria-label="Ayarlar ve hakkında">⚙</button><button class="theme" id="theme" type="button" aria-label="Gece / gündüz">☾</button></div></header>
-<div class="rate"><span>1 QAR =</span><input id="rate" type="number" inputmode="decimal" step="0.01" value="13.92" aria-label="1 QAR kaç TL"><span>TL</span><span>3 Ara 2026 piyasa kuru</span></div>
+<header><h1><svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="cp"><circle cx="20" cy="20" r="17"/></clipPath><radialGradient id="gl" cx=".35" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#cp)"><rect width="20" height="40" fill="#e30a17"/><rect x="20" width="20" height="40" fill="#8d1b3d"/><path d="M20 0h6l-6 4.4 6 4.4-6 4.4 6 4.4-6 4.4 6 4.4-6 4.4 6 4.4H20z" fill="#fff"/><circle cx="12" cy="20" r="5" fill="#fff"/><circle cx="13.6" cy="20" r="4" fill="#e30a17"/></g><circle cx="20" cy="20" r="17" fill="url(#gl)"/><circle cx="20" cy="20" r="17" fill="none" stroke="#e6b94f" stroke-width="2"/></svg>Cebimde Katar</h1><div class="hb"><button class="theme" id="gear" type="button" aria-label="Ayarlar ve hakkında">⚙</button><button class="theme" id="theme" type="button" aria-label="Gece / gündüz">☾</button></div></header>
+<div class="rate"><span>1 QAR =</span><input id="rate" type="number" inputmode="decimal" step="0.01" value="13.92" aria-label="1 QAR kaç TL"><span>TL</span><span id="rsrc">Canlı kur bekleniyor</span></div>
 
 <div id="p1">
 <h2>Çevirici</h2><p class="lead">Riyali liraya, lirayı riyale çevir.</p>
@@ -74,8 +109,8 @@ details button{margin-top:12px}
 </div>
 
 <div id="p4" hidden>
-<h2>Namaz vakitleri</h2><p class="lead">Doha, Katar Awqaf yöntemi. Birkaç dakika sapma olabilir.</p>
-<div class="next-box"><span id="nname" class="lead"></span><b id="ntime"></b><span id="nleft" class="lead"></span></div>
+<h2>Namaz vakitleri</h2><p class="lead" id="psrc">Doha · Katar yöntemi</p>
+<div class="hero"><span id="nname"></span><b id="ntime"></b><span id="nleft"></span></div>
 <ul class="t" id="tlist"></ul>
 </div>
 
@@ -86,20 +121,69 @@ details button{margin-top:12px}
 <button id="vadd" type="button" style="margin-top:14px;width:100%">Ekle</button>
 <ul id="vlist"></ul>
 </div>
+<div id="p7" hidden><h2>Daha fazlası</h2><p class="lead">Araçlar ve rehber.</p>
+<button class="card" data-go="p8" type="button">🧭 Kıble pusulası<small>Doha'dan Kâbe yönü</small></button>
+<button class="card" data-go="p9" type="button">💸 Para gönderme<small>Hangi yol daha kârlı?</small></button>
+<button class="card" data-go="p10" type="button">🪙 Altın<small>Gram fiyatı ve Katar/Türkiye karşılaştırma</small></button>
+<button class="card" data-go="p12" type="button">🌙 Ramazan imsakiyesi<small>30 gün imsak ve iftar saatleri</small></button>
+<button class="card" data-go="p13" type="button">📈 Kur ve altın grafiği<small>Fiyatın zaman içindeki seyri</small></button>
+<button class="card" data-go="p11" type="button">📖 Katar rehberi<small>Acil numaralar, bağlantılar, Hicri takvim</small></button>
+<button class="card" data-go="p14" type="button">🏜️ Gezilecek yerler<small>Katar'da görülmesi gereken 18 yer</small></button></div>
+<div id="p8" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Kıble pusulası</h2><p class="lead" id="qinfo"></p>
+<div class="comp" id="comp"><div id="needle"></div></div><b id="qdeg">--</b>
+<button id="qstart" type="button" style="display:block;margin:0 auto">Pusulayı başlat</button>
+<p class="note">Telefonu yere paralel tut, metal ve mıknatıstan uzak dur. Ok yukarıyı gösterince Kıble'ye bakıyorsun.</p></div>
+<div id="p9" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Para gönderme</h2><p class="lead">Katar'dan Türkiye'ye iki yolu karşılaştır. Komisyon ve kuru kendi gördüğün değerlerle yaz.</p>
+<label for="sm">Göndereceğin tutar (QAR)</label><input id="sm" type="number" inputmode="decimal">
+<div class="grid"><div><label for="f1">1. yol komisyon (QAR)</label><input id="f1" type="number" inputmode="decimal"><label for="k1">1. yol kur (TL)</label><input id="k1" type="number" inputmode="decimal"></div><div><label for="f2">2. yol komisyon (QAR)</label><input id="f2" type="number" inputmode="decimal"><label for="k2">2. yol kur (TL)</label><input id="k2" type="number" inputmode="decimal"></div></div>
+<div class="out" id="mres" hidden><b id="mbig"></b><span id="msub"></span></div>
+<p class="note">Komisyon tutardan düşülür. Kur boşsa canlı kur kullanılır. Bu yaklaşık bir hesaptır.</p></div>
+<div id="p10" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Altın</h2><p class="lead" id="gsrc">Gram altın, ons fiyatından hesaplanır.</p>
+<ul class="t" id="glist" style="font-size:15px"></ul>
+<p class="note">Bu ham fiyattır, kuyumcudaki fiyata işçilik ve vergi eklenir.</p>
+<h2 style="margin-top:22px;font-size:17px">Hangisi ucuz?</h2><p class="lead">Aynı ayar için iki fiyatı yaz.</p>
+<div class="grid"><div><label for="gq">Katar gram (QAR)</label><input id="gq" type="number" inputmode="decimal"></div><div><label for="gt">Türkiye gram (TL)</label><input id="gt" type="number" inputmode="decimal"></div></div>
+<div class="out" id="gres" hidden><b id="gbig"></b><span id="gsub"></span></div></div>
+<div id="p11" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Katar rehberi</h2><p class="lead">Hicri bugün: <b id="hdate">-</b></p>
+<ul class="t" id="hlist" style="font-size:15px"></ul>
+<details open><summary>Acil numaralar</summary><p><a href="tel:999">999</a> · Acil (polis, ambulans, itfaiye)</p><p><a href="tel:16000">16000</a> · Sağlık Bakanlığı hattı</p></details>
+<details><summary>Resmi bağlantılar</summary><p><a href="https://hukoomi.gov.qa" target="_blank" rel="noopener">Hukoomi (devlet portalı)</a></p><p><a href="https://www.moi.gov.qa" target="_blank" rel="noopener">İçişleri Bakanlığı</a></p><p><a href="https://doha.be.mfa.gov.tr" target="_blank" rel="noopener">T.C. Doha Büyükelçiliği</a></p></details>
+<details><summary>Resmi tatiller</summary><p>18 Aralık: Katar Ulusal Günü. Şubatın 2. Salısı: Spor Günü. Bayram tatilleri her yıl resmî duyuruyla belli olur.</p></details>
+<p class="note">Hicri tarih tahminidir, ay görünümüne göre bir gün farklı olabilir. Numaraları ve bağlantıları resmî kaynaktan doğrula.</p></div>
+<div id="p12" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Ramazan imsakiyesi</h2><p class="lead" id="isrc">İmsak · İftar</p><ul class="t" id="ilist" style="font-size:15px"></ul></div>
+<div id="p13" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Fiyat grafiği</h2><p class="lead">Uygulama her güncellemede değeri kaydeder, geçmiş de internetten alınır.</p>
+<div class="chips" id="gchips"><button type="button" data-k="k" class="on">1 QAR / TL</button><button type="button" data-k="g">Gram altın (TL)</button></div>
+<div id="chart"></div><p class="note" id="gsum"></p></div>
+<div id="p14" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Gezilecek yerler</h2><p class="lead">Katar'da görülmesi gereken yerler. Dokun, haritada aç.</p>
+<div class="chips" id="zchips"><button type="button" data-k="" class="on">Hepsi</button><button type="button" data-k="k">Kültür</button><button type="button" data-k="d">Doğa</button><button type="button" data-k="s">Şehir</button></div>
+<div id="zlist" style="margin-top:16px"></div>
+<p class="note">Giriş ücretleri ve saatleri değişebilir, gitmeden kontrol et. Haziran–Eylül çok sıcak, açık hava yerlerini akşam gez. En rahat mevsim Kasım–Mart.</p></div>
 <div id="p6" hidden>
-<h2>Ayarlar ve hakkında</h2><p class="lead">Katar Cüzdanı · Sürüm 1.0</p>
-<details open><summary>Uygulama hakkında</summary><p>Katar'da yaşayan Türkler için kur, fiyat karşılaştırma, namaz vakitleri ve belge takibi uygulaması.</p><p>Geliştirici: <b>Orjinal Adam</b></p></details>
+<h2>Ayarlar ve hakkında</h2><p class="lead">Cebimde Katar · Sürüm <span id="ver"></span></p>
+<details open><summary>Genel ayarlar</summary>
+<div class="row"><span>Güncelleme sıklığı<small>Kur ve namaz vakitleri</small></span><select id="s-hrs"><option value="1">Her saat</option><option value="5">5 saatte bir</option></select></div>
+<div class="row"><span>Sabit bildirim<small>Geri sayımlı, kapalıyken de canlı kalır</small></span><input class="sw" id="s-on" type="checkbox"></div>
+<div class="row"><span>Vakit hatırlatıcı<small>Vakitten önce haber ver</small></span><select id="s-rem"><option value="-1">Kapalı</option><option value="0">Vakit girince</option><option value="5">5 dk önce</option><option value="10">10 dk önce</option><option value="15">15 dk önce</option><option value="30">30 dk önce</option></select></div>
+<div class="row"><span>Belge hatırlatma<small>İqama/vize bitmeden 30, 7, 1 gün önce</small></span><input class="sw" id="s-doc" type="checkbox"></div>
+<div class="row"><span>Ezan sesi<small>Hatırlatıcıda (native/ezan.mp3 eklenmişse)</small></span><input class="sw" id="s-ez" type="checkbox"></div>
+<div class="row"><span>12 saat gösterimi<small>Örn. 05:30 ÖS</small></span><input class="sw" id="s-12" type="checkbox"></div>
+<div class="row"><span>Son güncelleme<small id="s-last">-</small></span><button id="s-now" type="button">Şimdi güncelle</button></div>
+</details>
+<details><summary>Geliştiriciye mesaj</summary><p>Hata, öneri veya isteklerini yaz. Geliştirici: <b>Orjinal Adam</b></p><a class="btn" id="mailto" href="#">Mail gönder</a></details>
+<details><summary>Uygulama hakkında</summary><p>Katar'da yaşayan Türkler için kur, fiyat ve altın karşılaştırma, para gönderme hesabı, namaz vakitleri, kıble ve belge takibi uygulaması.</p><p>Geliştirici: <b>Orjinal Adam</b></p></details>
 <details><summary>Telif hakkı</summary><p>© 2026 Orjinal Adam. Tüm hakları saklıdır. Uygulamanın tasarımı, metinleri ve kodu izinsiz kopyalanamaz, çoğaltılamaz veya dağıtılamaz.</p></details>
-<details><summary>Gizlilik politikası</summary><p>Hesap açmazsın, kişisel veri toplamayız ve hiçbir sunucuya göndermeyiz. Yazdığın kur, belge adı, bitiş tarihi ve tema tercihi yalnızca kendi cihazında saklanır.</p><p>Konum izni istemeyiz. Namaz vakitleri Doha için uygulama içinde hesaplanır.</p><p>İleride güncel kur için internete bağlanılırsa bu bağlantıyla kişisel bilgin gönderilmez. Reklam veya yeni bir veri kullanımı eklenirse bu metin güncellenir.</p></details>
+<details><summary>Gizlilik politikası</summary><p>Hesap açmazsın, kişisel veri toplamayız ve hiçbir sunucuya göndermeyiz. Yazdığın kur, belge adı, bitiş tarihi ve tema tercihi yalnızca kendi cihazında saklanır.</p><p>Konum izni istemeyiz. Namaz vakitleri Doha koordinatlarıyla (sabit, konumun alınmaz) hesaplanır.</p><p>Güncel kur (open.er-api.com), altın (currency-api) ve namaz vakitleri (aladhan.com) için internete bağlanılır; bu isteklerle kişisel bilgin gönderilmez. Reklam veya yeni bir veri kullanımı eklenirse bu metin güncellenir.</p></details>
 <details><summary>Kullanım şartları</summary><p>Uygulama bilgi amaçlıdır. Kurlar yaklaşık piyasa kurudur, banka ve döviz bürosu kurları farklı olabilir. Fiyat karşılaştırması alım tavsiyesi değildir.</p><p>Namaz vakitleri hesaplamayla bulunur ve resmi takvimden birkaç dakika sapabilir. Belge bitiş tarihlerini ilgili kurumdan doğrulamak senin sorumluluğundadır.</p><p>Uygulama "olduğu gibi" sunulur, kullanımdan doğan zararlardan sorumluluk kabul edilmez. Hiçbir resmi kurumla bağlantısı yoktur.</p></details>
 <details><summary>Verilerim</summary><p>Cihazda saklanan kur, belge ve tema ayarlarını siler.</p><button id="wipe" type="button">Tüm verilerimi sil</button></details>
 </div>
+<p class="ver">Cebimde Katar v<span id="ver2"></span> · Geliştirici: Orjinal Adam</p>
 </main>
 <nav role="tablist">
 <button role="tab" aria-selected="true" data-t="p1" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Çevir</button>
 <button role="tab" aria-selected="false" data-t="p2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.2"/></svg>Fiyat</button>
 <button role="tab" aria-selected="false" data-t="p4" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>Vakit</button>
 <button role="tab" aria-selected="false" data-t="p5" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vize</button>
+<button role="tab" aria-selected="false" data-t="p7" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Daha</button>
 </nav>
 <script>
 (function(){
@@ -129,8 +213,8 @@ var B=$(big);
 if(p<2){B.className='';B.textContent='Fark yok';$(sub).textContent='Katar '+fmt(q)+' TL, Türkiye '+fmt(y)+' TL.'}
 else if(d>0){B.className='good';B.textContent='Türkiye %'+fmt(p)+' ucuz';$(sub).textContent=fmt(d)+' TL fark. Katar fiyatı '+fmt(q)+' TL.'}
 else{B.className='bad';B.textContent='Katar %'+fmt(p)+' ucuz';$(sub).textContent=fmt(-d)+' TL fark. Katar fiyatı '+fmt(q)+' TL.'}}
-function cmp(){verdict('pq','pt',0,'cres','cbig','csub')}
-['pq','pt'].forEach(function(i){$(i).addEventListener('input',cmp)});
+function cmp(){verdict('pq','pt',0,'cres','cbig','csub');mcalc();verdict('gq','gt',0,'gres','gbig','gsub')}
+['pq','pt','sm','f1','k1','f2','k2','gq','gt'].forEach(function(i){$(i).addEventListener('input',cmp)});
 /* namaz */
 var LAT=25.2854,LNG=51.531,TZ=3,D2R=Math.PI/180;
 function sn(x){return Math.sin(x*D2R)}function cs(x){return Math.cos(x*D2R)}
@@ -143,17 +227,77 @@ noon=12+TZ-LNG/15-eq;
 function ang(a){var c=(-sn(a)-sn(dec)*sn(LAT))/(cs(dec)*cs(LAT));return Math.acos(Math.max(-1,Math.min(1,c)))/D2R/15}
 var asr=-Math.atan(1/(1+Math.tan(Math.abs(LAT-dec)*D2R)))/D2R,sunset=noon+ang(0.833);
 return [['İmsak',noon-ang(18)],['Güneş',noon-ang(0.833)],['Öğle',noon+0.0167],['İkindi',noon+ang(asr)],['Akşam',sunset],['Yatsı',sunset+1.5]]}
-function hm(h){var m=Math.round(h*60);return ('0'+Math.floor(m/60)%24).slice(-2)+':'+('0'+m%60).slice(-2)}
+var VERSION='1.5.1',MAIL='yazaryasinn@gmail.com',S={hrs:1,on:1,rem:10,h12:0,doc:1,ez:0},pc={},tmr,lastI=-2;
+try{Object.assign(S,JSON.parse(get('kc-set')||'{}'));pc=JSON.parse(get('kc-pt')||'{}')}catch(e){}
+$('ver').textContent=$('ver2').textContent=VERSION;var gold=null,qev=null;try{gold=JSON.parse(get('kc-gold'))}catch(e){}
+function sv(){put('kc-set',JSON.stringify(S))}
+function hm(h){var m=Math.round(h*60),H=Math.floor(m/60)%24,M=('0'+m%60).slice(-2);
+if(S.h12)return (H%12||12)+':'+M+(H<12?' ÖÖ':' ÖS');return ('0'+H).slice(-2)+':'+M}
+function p2(n){return ('0'+n).slice(-2)}
+var PN=[['İmsak','Fajr'],['Güneş','Sunrise'],['Öğle','Dhuhr'],['İkindi','Asr'],['Akşam','Maghrib'],['Yatsı','Isha']];
+function dnow(o){return new Date(Date.now()+TZ*36e5+(o||0)*864e5)}
+function iso(o){return dnow(o).toISOString().slice(0,10)}
+function dayT(o){var c=pc[iso(o)];if(c)return c;var n=dnow(o);return times(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())}
 function prayer(){
-var n=new Date(Date.now()+TZ*36e5),t=times(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),
-now=n.getUTCHours()+n.getUTCMinutes()/60+n.getUTCSeconds()/3600,idx=-1;
+var n=dnow(),t=dayT(0),now=n.getUTCHours()+n.getUTCMinutes()/60+n.getUTCSeconds()/3600,idx=-1;
 for(var i=0;i<t.length;i++){if(t[i][1]>now){idx=i;break}}
-var nx=idx<0?[t[0][0],t[0][1]+24]:t[idx],left=Math.max(0,Math.round((nx[1]-now)*60));
-$('nname').textContent=nx[0]+' vaktine';$('ntime').textContent=hm(nx[1]);
-$('nleft').textContent=Math.floor(left/60)+' sa '+left%60+' dk kaldı';
+var nx=idx<0?[t[0][0],dayT(1)[0][1]+24]:t[idx],sec=Math.max(0,Math.round((nx[1]-now)*3600));
+$('nname').textContent=nx[0]+' vaktine kalan';$('ntime').textContent=p2(Math.floor(sec/3600))+':'+p2(Math.floor(sec/60)%60)+':'+p2(sec%60);
+$('nleft').textContent=nx[0]+' · '+hm(nx[1]);
 var u=$('tlist');u.textContent='';
-t.forEach(function(x,i){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=x[0];b.textContent=hm(x[1]);li.appendChild(a);li.appendChild(b);if(i===(idx<0?0:idx))li.className='next';u.appendChild(li)})}
-prayer();setInterval(prayer,30000);
+t.forEach(function(x,i){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=x[0];b.textContent=hm(x[1]);li.appendChild(a);li.appendChild(b);if(i===(idx<0?0:idx))li.className='next';u.appendChild(li)});
+if(idx!==lastI){lastI=idx;notif()}}
+/* canlı veri */
+function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function upd(){
+$('s-last').textContent='Güncelleniyor…';var ok=0;
+var A=[0,1].map(function(o){var d=iso(o).split('-').reverse().join('-');
+return getJ('https://api.aladhan.com/v1/timings/'+d+'?latitude='+LAT+'&longitude='+LNG+'&method=10').then(function(j){
+pc[iso(o)]=PN.map(function(p){var q=j.data.timings[p[1]].slice(0,5).split(':');return [p[0],+q[0]+q[1]/60]});ok++}).catch(function(){})});
+var gr=0;var B=getJ('https://open.er-api.com/v6/latest/QAR').then(function(j){return j.rates.TRY}).catch(function(){
+return getJ('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/qar.json').then(function(j){return j.qar.try})}).then(function(x){
+if(x>0){rate.value=(+x).toFixed(2);put('kc-rate',rate.value);if(qar.value)qar.dispatchEvent(new Event('input'));cmp();put('kc-rt',Date.now());gr=1;ok++}}).catch(function(){});
+var G=getJ('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json').then(function(j){if(j.xau.qar>0){gold={q:j.xau.qar,t:j.xau.try,d:Date.now()};put('kc-gold',JSON.stringify(gold))}}).catch(function(){});
+Promise.all(A.concat(B,G)).then(function(){
+var k={};k[iso(0)]=pc[iso(0)];k[iso(1)]=pc[iso(1)];Object.keys(k).forEach(function(z){if(!k[z])delete k[z]});pc=k;put('kc-pt',JSON.stringify(pc));
+if(gr)hrec(iso(0),+rate.value,gold?gold.t/31.1035:null);bfill();if(ok)put('kc-last',Date.now());info();lastI=-2;prayer()})}
+function info(){var l=+get('kc-last'),t=l?new Date(l).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz yok';
+$('s-last').textContent=t;$('rsrc').textContent=l?'Canlı kur · '+t.split(' ').pop():'Çevrimdışı kur';
+$('psrc').textContent=pc[iso(0)]?'Doha · Aladhan (Katar yöntemi) · '+t:'Doha · çevrimdışı hesap, birkaç dk sapabilir'}
+function sched(){clearInterval(tmr);tmr=setInterval(upd,S.hrs*36e5)}
+function stale(){return Date.now()-(+get('kc-last')||0)>S.hrs*36e5}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&stale())upd();lastI=-2});
+/* bildirim */
+var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications,FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.VakitServisi;
+function notif(){if(!LN&&!FS)return;(async function(){try{
+var p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(function(x){return{id:x.id}})});
+await LN.removeAllDeliveredNotifications();
+if(FS&&!S.on)try{await FS.stop()}catch(e){}
+if(!S.on&&S.rem<0&&!S.doc)return;
+var pm=await LN.checkPermissions();if(pm.display!=='granted')pm=await LN.requestPermissions();if(pm.display!=='granted')return;
+await LN.createChannel({id:'vakit',name:'Namaz vakitleri',importance:2});await LN.createChannel({id:'hatirlat',name:'Vakit hatırlatıcı',importance:4,vibration:true});await LN.createChannel({id:'belge',name:'Belge hatırlatma',importance:4});if(S.ez)await LN.createChannel({id:'ezan',name:'Ezan',importance:4,sound:'ezan.mp3',vibration:true});
+if(FS&&S.on){var it=[];[0,1].forEach(function(o){var d=dnow(o),T=dayT(o),b=T.map(function(x){return x[0]+' '+hm(x[1])}).join(' • ');
+T.forEach(function(x){it.push({n:x[0],l:x[0]+' '+hm(x[1]),b:b,t:Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+Math.round(x[1]*60)*6e4-TZ*36e5})})});
+try{await FS.start({items:it})}catch(e){}}
+if(!LN)return;
+var N=[],t=dayT(0),n=dnow(),now=n.getUTCHours()+n.getUTCMinutes()/60,nx=t.find(function(x){return x[1]>now})||dayT(1)[0];
+if(S.on&&!FS)N.push({id:100,channelId:'vakit',title:'Sıradaki: '+nx[0]+' '+hm(nx[1]),body:t.map(function(x){return x[0]+' '+hm(x[1])}).join(' • '),ongoing:true,autoCancel:false});
+if(S.rem>=0)[0,1].forEach(function(o){var d=dnow(o);dayT(o).forEach(function(x,i){if(i===1)return;
+var at=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+Math.round(x[1]*60)*6e4-TZ*36e5-S.rem*6e4;
+if(at>Date.now())N.push({id:200+o*10+i,channelId:S.ez?'ezan':'hatirlat',title:x[0]+(S.rem?' vaktine '+S.rem+' dk kaldı':' vakti girdi'),body:'Saat '+hm(x[1]),schedule:{at:new Date(at),allowWhileIdle:true}})})});
+if(S.doc)vload().forEach(function(x,j){var p=x.d.split('-');[30,7,1,0].forEach(function(k,m){var at=Date.UTC(+p[0],+p[1]-1,+p[2],9)-TZ*36e5-k*864e5;if(at>Date.now()&&j<20)N.push({id:300+j*4+m,channelId:'belge',title:x.n+(k?' bitmesine '+k+' gün kaldı':' bugün bitiyor'),body:'Belge süresini kontrol et',schedule:{at:new Date(at),allowWhileIdle:true}})})});
+if(N.length)await LN.schedule({notifications:N})}catch(e){}})()}
+/* ayarlar */
+$('s-hrs').value=S.hrs;$('s-on').checked=!!S.on;$('s-rem').value=S.rem;$('s-12').checked=!!S.h12;
+$('s-hrs').onchange=function(){S.hrs=+this.value;sv();sched()};
+$('s-on').onchange=function(){S.on=this.checked?1:0;sv();notif()};
+$('s-rem').onchange=function(){S.rem=+this.value;sv();notif()};
+$('s-doc').checked=!!S.doc;$('s-ez').checked=!!S.ez;
+$('s-doc').onchange=function(){S.doc=this.checked?1:0;sv();notif()};
+$('s-ez').onchange=function(){S.ez=this.checked?1:0;sv();notif()};
+$('s-12').onchange=function(){S.h12=this.checked?1:0;sv();prayer();notif()};
+$('s-now').onclick=upd;$('mailto').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Cebimde Katar v'+VERSION+' - Mesaj');
+info();prayer();setInterval(prayer,1000);sched();if(stale())upd();
 /* vize */
 function vload(){try{return JSON.parse(get('kc-visa')||'[]')}catch(e){return[]}}
 function vsave(l){put('kc-visa',JSON.stringify(l))}
@@ -166,21 +310,103 @@ n.textContent=x.n;s.textContent=new Date(x.d+'T00:00:00').toLocaleDateString('tr
 L.appendChild(n);L.appendChild(s);
 var c=document.createElement('b');c.textContent=days<0?Math.abs(days)+' gün geçti':days===0?'Bugün bitiyor':days+' gün kaldı';
 c.className=days<=30?'bad':days<=90?'':'good';
-del.type='button';del.textContent='Sil';del.onclick=function(){var a=vload();a=a.filter(function(y){return !(y.n===x.n&&y.d===x.d)});vsave(a);vrender()};
+del.type='button';del.textContent='Sil';del.onclick=function(){var a=vload();a=a.filter(function(y){return !(y.n===x.n&&y.d===x.d)});vsave(a);vrender();notif()};
 R.style.textAlign='right';R.appendChild(c);R.appendChild(document.createElement('br'));R.appendChild(del);
 li.appendChild(L);li.appendChild(R);u.appendChild(li)})}
-$('vadd').onclick=function(){var n=$('vn').value.trim(),d=$('vd').value;if(!n||!d)return;var l=vload();l.push({n:n,d:d});vsave(l);$('vn').value='';$('vd').value='';vrender()};
+$('vadd').onclick=function(){var n=$('vn').value.trim(),d=$('vd').value;if(!n||!d)return;var l=vload();l.push({n:n,d:d});vsave(l);$('vn').value='';$('vd').value='';vrender();notif()};
 vrender();
 /* kur + sekmeler */
 rate.addEventListener('input',function(){put('kc-rate',rate.value);if(qar.value)qar.dispatchEvent(new Event('input'));cmp()});
-document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){
-document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x===b)});
-['p1','p2','p4','p5','p6'].forEach(function(t){$(t).hidden=t!==b.dataset.t});window.scrollTo(0,0)}});
-$('gear').onclick=function(){document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected','false')});['p1','p2','p4','p5','p6'].forEach(function(t){$(t).hidden=t!=='p6'});window.scrollTo(0,0)};
+/* para gönderme */
+function mcalc(){var a=parseFloat($('sm').value);if(!(a>0)){$('mres').hidden=true;return}
+function one(f,k){f=parseFloat(f)||0;k=parseFloat(k)||r();return Math.max(0,a-f)*k}
+var x=one($('f1').value,$('k1').value),y=one($('f2').value,$('k2').value),m=a*r(),d=x-y,B=$('mbig');$('mres').hidden=false;B.className='good';
+B.textContent=Math.abs(d)<0.5?'İkisi aynı':(d>0?'1. yol ':'2. yol ')+fmt(Math.abs(d))+' TL fazla verir';
+$('msub').textContent='1. yol: '+fmt(x)+' TL (piyasaya göre %'+fmt((1-x/m)*100)+' kayıp) · 2. yol: '+fmt(y)+' TL (%'+fmt((1-y/m)*100)+' kayıp)'}
+/* altın */
+function grender(){var u=$('glist');u.textContent='';
+if(!gold){var e=document.createElement('li');e.textContent='Altın verisi yok, internete bağlanıp Ayarlar > Şimdi güncelle.';u.appendChild(e);return}
+[[24,1],[22,.9167],[21,.875],[18,.75]].forEach(function(a){var li=document.createElement('li'),l=document.createElement('span'),v=document.createElement('span');l.textContent=a[0]+' ayar gram';v.textContent=fmt(gold.q/31.1035*a[1])+' QAR · '+fmt(gold.t/31.1035*a[1])+' TL';li.appendChild(l);li.appendChild(v);u.appendChild(li)});
+$('gsrc').textContent='Ons fiyatından hesaplanan gram · '+new Date(gold.d).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+/* kıble */
+var QB=(function(){var a=LAT*D2R,b=21.4225*D2R,dl=(39.8262-LNG)*D2R,y=Math.sin(dl)*Math.cos(b),x=Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl);return (Math.atan2(y,x)/D2R+360)%360})();
+$('qinfo').textContent="Doha'dan Kâbe yönü: "+Math.round(QB)+'° (kuzeyden saat yönünde)';
+function ori(e){var h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha)%360:null);if(h==null)return;
+var d=(QB-h+360)%360,ok=d<6||d>354;$('needle').style.transform='rotate('+d+'deg)';$('qdeg').textContent=ok?'Kıble yönündesin ✓':Math.round(d>180?d-360:d)+'°';$('comp').className='comp'+(ok?' ok':'')}
+function qstop(){if(qev)window.removeEventListener(qev,ori,true);qev=null;$('qstart').textContent='Pusulayı başlat'}
+$('qstart').onclick=function(){if(qev){qstop();return}
+var ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',go=function(){qev=ev;window.addEventListener(ev,ori,true);$('qstart').textContent='Durdur'};
+if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(function(x){if(x==='granted')go()});else go()};
+/* rehber / hicri */
+function hp(dt){var o={};try{new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(dt).forEach(function(p){o[p.type]=+p.value})}catch(e){}return o}
+function hrender(){var t=new Date(),u=$('hlist');u.textContent='';
+try{$('hdate').textContent=new Intl.DateTimeFormat('tr-TR-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(t)}catch(e){}
+[['Ramazan başlangıcı',9,1],['Ramazan Bayramı',10,1],['Kurban Bayramı',12,10]].forEach(function(a){var n=null;
+for(var i=0;i<400&&n===null;i++){var x=hp(new Date(t.getTime()+i*864e5));if(x.month===a[1]&&x.day===a[2])n=i}
+if(n===null)return;var li=document.createElement('li'),l=document.createElement('span'),v=document.createElement('b');l.textContent=a[0];v.textContent=n?n+' gün kaldı':'Bugün';li.appendChild(l);li.appendChild(v);u.appendChild(li)})}
+/* geçmiş + grafik */
+var hist=[],gm='k',ic={};try{hist=JSON.parse(get('kc-hist')||'[]');ic=JSON.parse(get('kc-imsak')||'{}')}catch(e){}
+function hrec(d,k,g){hist=hist.filter(function(x){return x.d!==d});hist.push({d:d,k:k,g:g});hist.sort(function(a,b){return a.d<b.d?-1:1});hist=hist.slice(-120);put('kc-hist',JSON.stringify(hist))}
+function bfill(){if(+get('kc-bf')>Date.now()-864e5)return;put('kc-bf',Date.now());
+[28,21,14,7].forEach(function(k){var d=iso(-k),b='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+d+'/v1/currencies/';
+Promise.all([getJ(b+'qar.json'),getJ(b+'xau.json')]).then(function(r){hrec(d,r[0].qar.try,r[1].xau.try/31.1035)}).catch(function(){})})}
+function grafik(){var key=gm,pts=hist.filter(function(x){return x[key]>0}),box=$('chart');
+if(pts.length<2){box.textContent='Grafik için en az 2 günlük veri gerekir. İnternetle güncelleyince dolacak.';$('gsum').textContent='';return}
+var v=pts.map(function(x){return x[key]}),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),pd=(mx-mn)*.15||mx*.01,lo=mn-pd,hi=mx+pd,W=340,H=170,
+X=function(i){return 12+i*(W-24)/(pts.length-1)},Y=function(x){return 10+(hi-x)/(hi-lo)*(H-34)};
+var d=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p[key]).toFixed(1)}).join(''),n=pts.length-1;
+box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Fiyat grafiği"><defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs><path d="'+d+'L'+X(n)+' '+(H-22)+'L12 '+(H-22)+'Z" fill="url(#ag)"/><path class="ln" d="'+d+'"/><circle class="dot" cx="'+X(n)+'" cy="'+Y(v[n]).toFixed(1)+'" r="5"/><text class="tx" x="12" y="'+(H-5)+'">'+pts[0].d.slice(5)+'</text><text class="tx" x="'+(W-12)+'" y="'+(H-5)+'" text-anchor="end">'+pts[n].d.slice(5)+'</text></svg>';
+$('gsum').textContent='Son '+fmt(v[n])+' TL · en düşük '+fmt(mn)+' · en yüksek '+fmt(mx)+' · değişim %'+fmt((v[n]/v[0]-1)*100)}
+document.querySelectorAll('#gchips button').forEach(function(b){b.onclick=function(){gm=b.dataset.k;document.querySelectorAll('#gchips button').forEach(function(x){x.className=x===b?'on':''});grafik()}});
+/* imsakiye */
+function imsak(nf){var t=new Date(),st=null,x=hp(t),i,u=$('ilist'),need={};
+if(x.month===9)st=-(x.day-1);else for(i=0;i<400;i++){if(hp(new Date(t.getTime()+i*864e5)).month===9){st=i;break}}
+u.textContent='';if(st===null)return;
+for(i=0;i<30;i++){var o=st+i;if(i>27&&hp(new Date(t.getTime()+o*864e5)).month!==9)break;
+var d=dnow(o),k=d.toISOString().slice(0,10),T=ic[k];if(!T){var q=times(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());T=[q[0][1],q[4][1]];need[k.slice(0,7)]=1}
+var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+a.textContent=(i+1)+'. gün · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'});b.textContent=hm(T[0])+' · '+hm(T[1]);li.appendChild(a);li.appendChild(b);if(o===0)li.className='next';u.appendChild(li)}
+$('isrc').textContent=Object.keys(need).length?'İmsak · İftar (çevrimdışı hesap, birkaç dk sapabilir)':'İmsak · İftar (Aladhan, Katar yöntemi)';
+if(!nf)Object.keys(need).forEach(function(m){var a=m.split('-');getJ('https://api.aladhan.com/v1/calendar/'+a[0]+'/'+(+a[1])+'?latitude='+LAT+'&longitude='+LNG+'&method=10').then(function(j){
+j.data.forEach(function(e){var g=e.date.gregorian.date.split('-'),f=function(z){var q=z.slice(0,5).split(':');return +q[0]+q[1]/60};ic[g[2]+'-'+g[1]+'-'+g[0]]=[f(e.timings.Fajr),f(e.timings.Maghrib)]});
+put('kc-imsak',JSON.stringify(ic));imsak(true)}).catch(function(){})})}
+/* gezilecek yerler */
+var GZ=[['İslam Sanatları Müzesi','🏛️','k','Corniche kıyısında I. M. Pei tasarımı bina. Üç kıtadan İslam sanatı koleksiyonu ve Doha silüeti manzarası.','Museum of Islamic Art Doha'],
+['Souq Waqif','🧺','s','Geleneksel çarşı: baharat, el sanatları, kafeler ve restoranlar. Akşamları çok daha canlı.','Souq Waqif Doha'],
+['Katar Ulusal Müzesi','🏜️','k','Çöl gülü kristallerinden esinlenen Jean Nouvel yapısı. Ülkenin tarihini ve yaşamını anlatır.','National Museum of Qatar'],
+['Corniche','🌊','s','Körfez boyunca uzanan yürüyüş yolu. Dhow tekneleri ve şehir manzarası, gün batımında güzel.','Doha Corniche'],
+['Katara Kültür Köyü','🎭','k','Amfi tiyatro, galeriler, plaj ve Katara Camii bir arada.','Katara Cultural Village'],
+['The Pearl-Qatar','⛵','s','Yapay ada. Marina, kafeler ve Venedik esintili Qanat Quartier.','The Pearl Qatar'],
+['Msheireb Downtown Doha','🏙️','s','Eski şehir dokusuyla yeniden kurulan merkez. Yaya sokakları ve Msheireb müzeleri.','Msheireb Downtown Doha'],
+['Aspire Park','🌳','s','Şehir içinde geniş park, göl ve yürüyüş ile koşu yolları. Aile için ideal.','Aspire Park Doha'],
+['Katar Ulusal Kütüphanesi','📚','k','Education City’de Rem Koolhaas tasarımı dev kütüphane. Ziyaretçilere açık.','Qatar National Library'],
+['Devlet Ulu Camii','🕌','k','Katar’ın en büyük camisi (İmam Muhammed bin Abdülvehhab). Namaz dışında ziyaret edilebilir, uygun giyin.','Imam Muhammad ibn Abd al-Wahhab Mosque Doha'],
+['Al Bayt Stadyumu','🏟️','s','2022 Dünya Kupası’ndan Bedevi çadırı biçimli stadyum, Al Khor’da.','Al Bayt Stadium Al Khor'],
+['Zubara (Al Zubarah)','🏰','k','UNESCO Dünya Mirası arkeolojik alan ve kale. Kuzeybatıda, Doha’dan yaklaşık 1,5 saat.','Al Zubarah Fort'],
+['Zekreet ve Richard Serra','🪨','d','Çölde dört dev çelik levha, kayalıklar ve eski film köyü. Gün batımında etkileyici.','Richard Serra East-West West-East Qatar'],
+['İç Deniz (Khor Al Adaid)','🐪','d','Güneyde çöl ile denizin buluştuğu yer. Kum tepeleri ve safari. 4x4 ve rehberli tur şart.','Khor Al Adaid Inland Sea Qatar'],
+['Al Thakira Mangrovları','🛶','d','Mangrov ormanında kano ve kayak. Sakin ve kuş gözlemi için güzel.','Al Thakira Mangroves Qatar'],
+['Fuwairit Plajı','🐢','d','Kuzeyde sakin plaj. Bahar ve yaz aylarında deniz kaplumbağası yuvalar, yuvalara dokunma.','Fuwairit Beach Qatar'],
+['Banana Adası','🏝️','d','Doha açıklarında resort adası, tekneyle ulaşılır. Rezervasyon gerekir.','Banana Island Resort Doha'],
+['Al Wakrah','⚓','s','Güneyde eski çarşısı, plajı ve deniz kenarı restoranlarıyla sakin kıyı kenti.','Al Wakrah Souq']],zf='';
+function gezi(){var u=$('zlist');u.textContent='';GZ.forEach(function(g){if(zf&&g[2]!==zf)return;
+var c=document.createElement('div'),h=document.createElement('h3'),t=document.createElement('span'),p=document.createElement('p'),a=document.createElement('a');
+c.className='gz';h.textContent=g[1]+' '+g[0];t.className='tag';t.textContent={k:'Kültür ve tarih',d:'Doğa',s:'Şehir'}[g[2]];p.textContent=g[3];
+a.className='btn';a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g[4]);a.textContent='Haritada aç';
+c.appendChild(h);c.appendChild(t);c.appendChild(p);c.appendChild(a);u.appendChild(c)})}
+document.querySelectorAll('#zchips button').forEach(function(b){b.onclick=function(){zf=b.dataset.k;document.querySelectorAll('#zchips button').forEach(function(x){x.className=x===b?'on':''});gezi()}});
+/* gezinme */
+var PG=['p1','p2','p4','p5','p6','p7','p8','p9','p10','p11','p12','p13','p14'];
+function show(id,tab){PG.forEach(function(t){$(t).hidden=t!==id});
+document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x.dataset.t===tab)});
+if(qev&&id!=='p8')qstop();if(id==='p10')grender();if(id==='p11')hrender();if(id==='p12')imsak();if(id==='p13')grafik();if(id==='p14')gezi();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.t,b.dataset.t)}});
+$('gear').onclick=function(){show('p6','')};
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.dataset.go,'p7')}});
 var armed=false;
 $('wipe').onclick=function(){var w=$('wipe');if(!armed){armed=true;w.textContent='Emin misin? Tekrar dokun';return}
-['kc-rate','kc-theme','kc-visa'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
-rate.value=DEF;th=null;applyTheme();vrender();armed=false;w.textContent='Silindi'};
+['kc-rate','kc-theme','kc-visa','kc-set','kc-pt','kc-last','kc-rt','kc-gold','kc-hist','kc-bf','kc-imsak'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+if(LN)try{LN.removeAllDeliveredNotifications()}catch(e){}rate.value=DEF;th=null;applyTheme();vrender();armed=false;w.textContent='Silindi'};
 })();
 </script>
 </body>
