@@ -16,11 +16,12 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
           mkdir www && cp ../index.html www/index.html
-          npx cap init "Katar Cuzdani" com.orjinaladam.katarcuzdani --web-dir=www
+          printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Katar Cuzdani","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
           npx cap sync android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/></manifest>#' android/app/src/main/AndroidManifest.xml
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
