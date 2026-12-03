@@ -1,319 +1,191 @@
-name: APK Derle
-on: [workflow_dispatch, push]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASS: ${{ secrets.KEY_PASSWORD }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: APK olustur
-        run: |
-          mkdir -p app && cd app
-          npm init -y
-          npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
-          npm i -D @capacitor/assets
-          mkdir -p www
-          if [ -f ../index.html ]; then
-            cp ../index.html www/index.html
-          elif [ -f "../son index.html" ]; then
-            cp "../son index.html" www/index.html
-          else
-            echo "HATA: index.html bulunamadi!" && exit 1
-          fi
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cebimde Katar</title>
+<style>
+:root{--bg:#f7f4ee;--surface:#fff;--ink:#1b1a1c;--muted:#77716b;--accent:#7a1230;--accent-deep:#4d091d;--on:#fff;--good:#1d6b44;--bad:#a8341f;--line:#e4ddd2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121113;--surface:#1b1a1d;--ink:#f1ede6;--muted:#9a948c;--accent:#d4607f;--accent-deep:#8e324b;--on:#121113;--good:#6fcf97;--bad:#f08a72;--line:#2c2a2e}}
+:root[data-theme="dark"]{--bg:#121113;--surface:#1b1a1d;--ink:#f1ede6;--muted:#9a948c;--accent:#d4607f;--accent-deep:#8e324b;--on:#121113;--good:#6fcf97;--bad:#f08a72;--line:#2c2a2e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:12px 18px 116px}
+main>div:not([hidden]){animation:pageIn .22s cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseSoft{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+h1{font-family:Georgia,serif;font-size:22px;font-weight:600;margin:0;display:flex;align-items:center;gap:10px}
+h1 svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.theme{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-bottom-width:3px;width:40px;height:40px;padding:0;font-size:18px;border-radius:50%;box-shadow:none;transition:transform .1s ease,border-bottom-width .1s ease,background .2s}
+.theme:active{transform:translateY(2px);border-bottom-width:1px}
+.rate{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:22px;padding:10px 14px;margin-bottom:22px;color:var(--muted);font-size:14px}
+.rate input{width:84px;font-size:16px;padding:6px 8px;text-align:right;font-weight:600}
+.rate span:last-child{margin-left:auto;font-size:12px}
+h2{font-family:Georgia,serif;font-size:20px;font-weight:600;margin:0 0 4px}
+.lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}
+input{width:100%;font:inherit;font-size:22px;padding:11px 12px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:16px;background:var(--surface);color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease}
+input[type=text],input[type=date]{font-size:16px}
+input:focus,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input:focus{border-color:var(--accent)}
+button{font:inherit;border:0;border-radius:999px;background:var(--accent);color:var(--on);padding:12px 18px;font-weight:600;cursor:pointer;border-bottom:4px solid var(--accent-deep);box-shadow:0 6px 14px rgba(0,0,0,.12);transition:transform .1s cubic-bezier(.22,1,.36,1),border-bottom-width .1s ease,background .2s,box-shadow .15s;user-select:none}
+button:active{transform:translateY(2px) scale(.98);border-bottom-width:1px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.btn{display:inline-block;background:var(--accent);color:var(--on);padding:11px 20px;border-radius:999px;border-bottom:3px solid var(--accent-deep);text-decoration:none;margin-top:12px;font-weight:600;transition:transform .1s ease,border-bottom-width .1s ease}
+.btn:active{transform:translateY(2px);border-bottom-width:1px}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chips button{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-bottom-width:3px;padding:7px 14px;font-size:13.5px;box-shadow:none}
+.chips button:active{transform:translateY(2px);border-bottom-width:1px}
+.chips button.on{background:var(--accent);color:var(--on);border-color:var(--accent);border-bottom-color:var(--accent-deep)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{margin-top:20px;padding:16px;background:var(--surface);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:20px;animation:pageIn .2s ease}
+.out b{display:block;font-family:Georgia,serif;font-size:25px;font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+a{color:var(--accent)}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+li small{display:block;color:var(--muted);font-size:12px}
+li button{background:var(--bg);color:var(--muted);border:1.5px solid var(--line);border-bottom-width:2px;padding:5px 12px;font-size:12px;box-shadow:none}
+.t li{background:var(--surface);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:18px;margin-bottom:8px;padding:13px 16px;font-size:17px;font-variant-numeric:tabular-nums;transition:transform .12s ease}
+.t li.next{background:var(--accent);color:var(--on);border-color:var(--accent);border-bottom-color:var(--accent-deep);box-shadow:0 8px 18px rgba(122,18,48,.25);animation:pulseSoft 2.8s ease-in-out infinite}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(145deg,#b02a50,#4a0c1f);border-radius:24px;padding:22px;margin:6px 0 16px;box-shadow:0 14px 30px rgba(74,12,31,.32);border-bottom:4px solid #320613}
+.hero:before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c98c1e 70%);opacity:.9;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.hero:after{content:"";position:absolute;right:-8px;top:-20px;width:110px;height:110px;border-radius:50%;background:#7a1230;opacity:.95}
+.hero>*{position:relative;z-index:1;color:#fff!important}
+.hero b{font-size:44px;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:4px 0;display:block;line-height:1.1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.row small{display:block;color:var(--muted);font-size:12px}
+select{font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:14px;background:var(--surface);color:var(--ink)}
+.sw{-webkit-appearance:none;appearance:none;width:48px;height:28px;border-radius:14px;background:var(--line);position:relative;padding:0;border:0;border-bottom:2px solid rgba(0,0,0,.15);flex:none;box-shadow:none;cursor:pointer;transition:background .2s ease}
+.sw:checked{background:var(--accent)}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.sw:checked:after{transform:translateX(20px)}
+.ver{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+#p7 .card,.card{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-bottom-width:4px;border-radius:22px;padding:16px 18px;margin-bottom:11px;box-shadow:0 4px 12px rgba(0,0,0,.04);font-size:16px}
+#p7 .card:active,.card:active{transform:translateY(2px) scale(.99);border-bottom-width:2px;border-color:var(--accent)}
+.card small{display:block;color:var(--muted);font-size:13px;margin-top:3px;font-weight:400}
+.back{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-bottom-width:3px;box-shadow:none;padding:6px 14px;font-size:13.5px;margin-bottom:10px}
+.comp{position:relative;width:250px;height:250px;margin:22px auto 10px;border-radius:50%;border:2px solid var(--line);background:var(--surface);box-shadow:inset 0 6px 20px rgba(0,0,0,.12),0 10px 26px rgba(0,0,0,.12);transition:border-color .2s,box-shadow .2s}
+.comp.ok{border-color:var(--good);box-shadow:0 0 0 6px rgba(29,107,68,.2)}
+.comp:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:10px solid var(--accent);border-top:0}
+#needle{position:absolute;inset:0;transition:transform .12s linear}
+#needle:before{content:"";position:absolute;left:50%;top:22px;margin-left:-14px;border:14px solid transparent;border-bottom:96px solid var(--accent);border-top:0;border-radius:4px}
+#needle:after{content:"🕋";position:absolute;left:50%;top:-4px;margin-left:-14px;font-size:26px}
+#qdeg{display:block;text-align:center;font-family:Georgia,serif;font-size:28px;margin:6px 0 14px}
+#chart svg{display:block;margin-top:14px}.ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.dot{fill:var(--accent)}.tx{font-size:11px;fill:var(--muted)}
+.gz{background:var(--surface);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:22px;padding:16px 18px;margin-bottom:12px;animation:pageIn .2s ease}
+.gz-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gz h3{font:600 17px Georgia,serif;margin:0 0 2px}.gz .tag{font-size:12px;color:var(--accent);font-weight:600}.gz p{margin:6px 0 12px;color:var(--muted);font-size:14px}
+.gz-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gz a.btn{margin:0;padding:8px 16px;font-size:14px}
+.fav-btn{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-bottom-width:2px;padding:7px 12px;font-size:13px;box-shadow:none}
+.fav-btn.on{background:#fff3cd;color:#664d03;border-color:#e6b94f}
+:root[data-theme="dark"] .fav-btn.on{background:#3b3010;color:#ffe69c;border-color:#9e7818}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(10px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--surface);border:1.5px solid var(--line);border-bottom-width:3px;border-radius:24px;padding:6px;display:flex;gap:6px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:18px;padding:9px 2px 8px;font-size:12px;box-shadow:none;transition:background .18s,color .18s,transform .1s ease}
+nav button:active{transform:scale(.95);border-bottom-color:transparent}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--on);border-bottom-color:var(--accent-deep);font-weight:600}
+.hb{display:flex;gap:8px}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{color:var(--muted);font-size:14px;margin:10px 0 0}
+details button{margin-top:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1><svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="cp"><circle cx="20" cy="20" r="17"/></clipPath><radialGradient id="gl" cx=".35" cy=".25" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#cp)"><rect width="20" height="40" fill="#e30a17"/><rect x="20" width="20" height="40" fill="#8d1b3d"/><path d="M20 0h6l-6 4.4 6 4.4-6 4.4 6 4.4-6 4.4 6 4.4-6 4.4 6 4.4H20z" fill="#fff"/><circle cx="12" cy="20" r="5" fill="#fff"/><circle cx="13.6" cy="20" r="4" fill="#e30a17"/></g><circle cx="20" cy="20" r="17" fill="url(#gl)"/><circle cx="20" cy="20" r="17" fill="none" stroke="#e6b94f" stroke-width="2"/></svg>Cebimde Katar</h1><div class="hb"><button class="theme" id="gear" type="button" aria-label="Ayarlar ve hakkında">⚙</button><button class="theme" id="theme" type="button" aria-label="Gece / gündüz">☾</button></div></header>
+<div class="rate"><span>1 QAR =</span><input id="rate" type="number" inputmode="decimal" step="0.01" value="13.92" aria-label="1 QAR kaç TL"><span>TL</span><span id="rsrc">Canlı kur bekleniyor</span></div>
 
-          printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Cebimde Katar","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
-          npx cap add android
+<div id="p1">
+<h2>Çevirici</h2><p class="lead">Riyali liraya, lirayı riyale çevir.</p>
+<label for="qar">Katar riyali (QAR)</label><input id="qar" type="number" inputmode="decimal" placeholder="0">
+<div class="chips" id="chips"></div>
+<label for="tl">Türk lirası (TL)</label><input id="tl" type="number" inputmode="decimal" placeholder="0">
+<div class="chips" id="c-tools">
+  <button type="button" id="copy-res">Sonucu kopyala</button>
+  <button type="button" id="clear-conv">Temizle</button>
+</div>
+</div>
 
-          # Uygulama simgesi (repoda assets/*.png varsa)
-          if ls ../assets/*.png >/dev/null 2>&1; then
-            mkdir -p assets && cp ../assets/*.png assets/
-            npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
-          fi
+<div id="p2" hidden>
+<h2>Nereden almalı?</h2><p class="lead">İki fiyatı yaz, hangisi ucuz görürsün.</p>
+<div class="grid"><div><label for="pq">Katar (QAR)</label><input id="pq" type="number" inputmode="decimal"></div><div><label for="pt">Türkiye (TL)</label><input id="pt" type="number" inputmode="decimal"></div></div>
+<div class="out" id="cres" hidden><b id="cbig"></b><span id="csub"></span></div>
+<p class="note">Kargo, gümrük ve garanti farkı dahil değildir.</p>
+</div>
 
-          # Bildirim ikonu
-          mkdir -p android/app/src/main/res/drawable
-          cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-            <path android:fillColor="#FFFFFFFF" android:pathData="M12,3a9,9 0,1 0,9 9c0,-0.46 -0.04,-0.92 -0.1,-1.36a5.39,5.39 0,0 1,-4.4 2.26a5.4,5.4 0,0 1,-5.4 -5.4c0,-1.81 0.89,-3.42 2.26,-4.4C12.92,3.04 12.46,3 12,3z"/>
-          </vector>
-          XML
+<div id="p4" hidden>
+<h2>Namaz vakitleri</h2><p class="lead" id="psrc">Doha · Katar yöntemi</p>
+<div class="hero"><span id="nname"></span><b id="ntime"></b><span id="nleft"></span></div>
+<ul class="t" id="tlist"></ul>
+</div>
 
-          # Ezan sesi (repoda native/ezan.mp3 varsa)
-          if [ -f ../native/ezan.mp3 ]; then
-            mkdir -p android/app/src/main/res/raw
-            cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
-          fi
+<div id="p5" hidden>
+<h2>Vize ve belge takibi</h2><p class="lead">Bitiş tarihini yaz, kaç gün kaldığını gör.</p>
+<label for="vn">Belge</label><input id="vn" type="text" placeholder="İqama, vize, pasaport…">
+<label for="vd">Bitiş tarihi</label><input id="vd" type="date">
+<div class="chips" id="v-presets">
+  <button type="button" data-days="30">+30 gün</button>
+  <button type="button" data-days="180">+6 ay</button>
+  <button type="button" data-days="365">+1 yıl</button>
+</div>
+<button id="vadd" type="button" style="margin-top:14px;width:100%">Ekle</button>
+<ul id="vlist"></ul>
+</div>
 
-          # Native Java dosyalari
-          D=android/app/src/main/java/com/orjinaladam/katarcuzdani
-          mkdir -p "$D"
+<div id="p7" hidden><h2>Daha fazlası</h2><p class="lead">Araçlar ve rehber.</p>
+<button class="card" data-go="p8" type="button">🧭 Kıble pusulası<small>Doha'dan Kâbe yönü</small></button>
+<button class="card" data-go="p9" type="button">💸 Para gönderme<small>Hangi yol daha kârlı?</small></button>
+<button class="card" data-go="p10" type="button">🪙 Altın<small>Gram fiyatı ve Katar/Türkiye karşılaştırma</small></button>
+<button class="card" data-go="p12" type="button">🌙 Ramazan imsakiyesi<small>30 gün imsak ve iftar saatleri</small></button>
+<button class="card" data-go="p13" type="button">📈 Kur ve altın grafiği<small>Fiyatın zaman içindeki seyri</small></button>
+<button class="card" data-go="p11" type="button">📖 Katar rehberi<small>Acil numaralar, bağlantılar, Hicri takvim</small></button>
+<button class="card" data-go="p14" type="button">🏜️ Gezilecek yerler<small>Katar'da görülmesi gereken 18 yer</small></button></div>
 
-          cat > "$D/MainActivity.java" <<'JAVA'
-          package com.orjinaladam.katarcuzdani;
+<div id="p8" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Kıble pusulası</h2><p class="lead" id="qinfo"></p>
+<div class="comp" id="comp"><div id="needle"></div></div><b id="qdeg">--</b>
+<button id="qstart" type="button" style="display:block;margin:0 auto">Pusulayı başlat</button>
+<p class="note">Telefonu yere paralel tut, metal ve mıknatıstan uzak dur. Ok yukarıyı gösterince Kıble'ye bakıyorsun.</p></div>
 
-          import android.os.Bundle;
-          import com.getcapacitor.BridgeActivity;
+<div id="p9" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Para gönderme</h2><p class="lead">Katar'dan Türkiye'ye iki yolu karşılaştır. Komisyon ve kuru kendi gördüğün değerlerle yaz.</p>
+<label for="sm">Göndereceğin tutar (QAR)</label><input id="sm" type="number" inputmode="decimal">
+<div class="grid"><div><label for="f1">1. yol komisyon (QAR)</label><input id="f1" type="number" inputmode="decimal"><label for="k1">1. yol kur (TL)</label><input id="k1" type="number" inputmode="decimal"></div><div><label for="f2">2. yol komisyon (QAR)</label><input id="f2" type="number" inputmode="decimal"><label for="k2">2. yol kur (TL)</label><input id="k2" type="number" inputmode="decimal"></div></div>
+<div class="out" id="mres" hidden><b id="mbig"></b><span id="msub"></span></div>
+<p class="note">Komisyon tutardan düşülür. Kur boşsa canlı kur kullanılır. Bu yaklaşık bir hesaptır.</p></div>
 
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(VakitServisi.class);
-                  super.onCreate(savedInstanceState);
-              }
-          }
-          JAVA
+<div id="p10" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Altın</h2><p class="lead" id="gsrc">Gram altın, ons fiyatından hesaplanır.</p>
+<ul class="t" id="glist" style="font-size:15px"></ul>
+<p class="note">Bu ham fiyattır, kuyumcudaki fiyata işçilik ve vergi eklenir.</p>
+<h2 style="margin-top:22px;font-size:17px">Hangisi ucuz?</h2><p class="lead">Aynı ayar için iki fiyatı yaz.</p>
+<div class="grid"><div><label for="gq">Katar gram (QAR)</label><input id="gq" type="number" inputmode="decimal"></div><div><label for="gt">Türkiye gram (TL)</label><input id="gt" type="number" inputmode="decimal"></div></div>
+<div class="out" id="gres" hidden><b id="gbig"></b><span id="gsub"></span></div></div>
 
-          cat > "$D/VakitServisi.java" <<'JAVA'
-          package com.orjinaladam.katarcuzdani;
+<div id="p11" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Katar rehberi</h2><p class="lead">Hicri bugün: <b id="hdate">-</b></p>
+<ul class="t" id="hlist" style="font-size:15px"></ul>
+<details open><summary>Acil numaralar</summary><p><a href="tel:999">999</a> · Acil (polis, ambulans, itfaiye)</p><p><a href="tel:16000">16000</a> · Sağlık Bakanlığı hattı</p></details>
+<details><summary>Resmi bağlantılar</summary><p><a href="https://hukoomi.gov.qa" target="_blank" rel="noopener">Hukoomi (devlet portalı)</a></p><p><a href="https://www.moi.gov.qa" target="_blank" rel="noopener">İçişleri Bakanlığı</a></p><p><a href="https://doha.be.mfa.gov.tr" target="_blank" rel="noopener">T.C. Doha Büyükelçiliği</a></p></details>
+<details><summary>Resmi tatiller</summary><p>18 Aralık: Katar Ulusal Günü. Şubatın 2. Salısı: Spor Günü. Bayram tatilleri her yıl resmî duyuruyla belli olur.</p></details>
+<p class="note">Hicri tarih tahminidir, ay görünümüne göre bir gün farklı olabilir. Numaraları ve bağlantıları resmî kaynaktan doğrula.</p></div>
 
-          import android.content.Context;
-          import android.content.Intent;
-          import android.os.Build;
-          import com.getcapacitor.JSArray;
-          import com.getcapacitor.Plugin;
-          import com.getcapacitor.PluginCall;
-          import com.getcapacitor.PluginMethod;
-          import com.getcapacitor.annotation.CapacitorPlugin;
+<div id="p12" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Ramazan imsakiyesi</h2><p class="lead" id="isrc">İmsak · İftar</p><ul class="t" id="ilist" style="font-size:15px"></ul></div>
 
-          @CapacitorPlugin(name = "VakitServisi")
-          public class VakitServisi extends Plugin {
+<div id="p13" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Fiyat grafiği</h2><p class="lead">Uygulama her güncellemede değeri kaydeder, geçmiş de internetten alınır.</p>
+<div class="chips" id="gchips"><button type="button" data-k="k" class="on">1 QAR / TL</button><button type="button" data-k="g">Gram altın (TL)</button></div>
+<div id="chart"></div><p class="note" id="gsum"></p></div>
 
-              @PluginMethod
-              public void start(PluginCall call) {
-                  try {
-                      JSArray items = call.getArray("items");
-                      Context c = getContext();
-                      c.getSharedPreferences("vakit", 0).edit()
-                          .putString("items", items == null ? "[]" : items.toString())
-                          .putBoolean("on", true).apply();
-                      startSvc(c);
-                      call.resolve();
-                  } catch (Exception e) {
-                      call.reject(String.valueOf(e.getMessage()));
-                  }
-              }
+<div id="p14" hidden><button class="back" data-go="p7" type="button">‹ Geri</button><h2>Gezilecek yerler</h2><p class="lead">Katar'da görülmesi gereken yerler. Dokun, haritada aç.</p>
+<div class="chips" id="zchips"><button type="button" data-k="" class="on">Hepsi</button><button type="button" data-k="k">Kültür</button><button type="button" data-k="d">Doğa</button><button type="button" data-k="s">Şehir</button><button type="button" data-k="f">★ Favoriler</button></div>
+<div id="zlist" style="margin-top:16px"></div>
+<p class="note">Giriş ücretleri ve saatleri değişebilir, gitmeden kontrol et. Haziran–Eylül çok sıcak, açık hava yerlerini akşam gez. En rahat mevsim Kasım–Mart.</p></div>
 
-              @PluginMethod
-              public void stop(PluginCall call) {
-                  Context c = getContext();
-                  c.getSharedPreferences("vakit", 0).edit().putBoolean("on", false).apply();
-                  c.stopService(new Intent(c, VakitService.class));
-                  call.resolve();
-              }
-
-              static void startSvc(Context c) {
-                  Intent i = new Intent(c, VakitService.class);
-                  if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
-                  else c.startService(i);
-              }
-          }
-          JAVA
-
-          cat > "$D/VakitService.java" <<'JAVA'
-          package com.orjinaladam.katarcuzdani;
-
-          import android.app.Notification;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
-          import android.app.PendingIntent;
-          import android.app.Service;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.SharedPreferences;
-          import android.content.pm.ServiceInfo;
-          import android.os.Build;
-          import android.os.Handler;
-          import android.os.IBinder;
-          import android.os.Looper;
-          import org.json.JSONArray;
-          import org.json.JSONObject;
-
-          public class VakitService extends Service {
-              static final String CH = "vakit_sure";
-              static final int ID = 7;
-              final Handler h = new Handler(Looper.getMainLooper());
-
-              final Runnable tick = new Runnable() {
-                  @Override public void run() {
-                      refresh();
-                      h.postDelayed(this, 30000);
-                  }
-              };
-
-              @Override public IBinder onBind(Intent i) { return null; }
-
-              @Override
-              public int onStartCommand(Intent intent, int flags, int startId) {
-                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                  if (Build.VERSION.SDK_INT >= 26) {
-                      NotificationChannel c = new NotificationChannel(CH, "Vakte kalan sure", NotificationManager.IMPORTANCE_LOW);
-                      c.setShowBadge(false);
-                      nm.createNotificationChannel(c);
-                  }
-                  Notification n = build("Namaz vakitleri", "Yukleniyor...", 0);
-                  try {
-                      if (Build.VERSION.SDK_INT >= 34)
-                          startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-                      else startForeground(ID, n);
-                  } catch (Exception e) {
-                      stopSelf();
-                      return START_NOT_STICKY;
-                  }
-                  h.removeCallbacks(tick);
-                  h.post(tick);
-                  return START_STICKY;
-              }
-
-              @Override
-              public void onDestroy() {
-                  h.removeCallbacks(tick);
-                  super.onDestroy();
-              }
-
-              Notification build(String title, String text, long when) {
-                  Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName());
-                  PendingIntent pi = PendingIntent.getActivity(this, 0, li,
-                      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                  Notification.Builder b = Build.VERSION.SDK_INT >= 26
-                      ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-                  b.setSmallIcon(R.drawable.ic_stat_vakit)
-                      .setContentTitle(title)
-                      .setContentText(text)
-                      .setStyle(new Notification.BigTextStyle().bigText(text))
-                      .setOngoing(true)
-                      .setOnlyAlertOnce(true)
-                      .setContentIntent(pi);
-                  if (when > 0 && Build.VERSION.SDK_INT >= 24) {
-                      b.setWhen(when).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
-                  }
-                  return b.build();
-              }
-
-              void refresh() {
-                  try {
-                      SharedPreferences sp = getSharedPreferences("vakit", 0);
-                      if (!sp.getBoolean("on", false)) { stopSelf(); return; }
-                      JSONArray a = new JSONArray(sp.getString("items", "[]"));
-                      long now = System.currentTimeMillis();
-                      JSONObject next = null;
-                      for (int i = 0; i < a.length(); i++) {
-                          JSONObject o = a.getJSONObject(i);
-                          if (o.getLong("t") > now && (next == null || o.getLong("t") < next.getLong("t"))) next = o;
-                      }
-                      String title, text; long when = 0;
-                      if (next == null) {
-                          title = "Namaz vakitleri";
-                          text = "Guncellemek icin uygulamayi ac";
-                      } else {
-                          String n = next.getString("n");
-                          when = next.getLong("t");
-                          long mins = Math.max(0, (when - now) / 60000);
-                          String sure = (mins >= 60 ? (mins / 60) + " sa " : "") + (mins % 60) + " dk";
-                          String hedef = n.equals("Ak\u015fam") ? "Iftara / Aksam ezanina" : n + " vaktine";
-                          title = hedef + " " + sure + " kaldi";
-                          text = next.getString("l") + "\n" + next.optString("b", "");
-                      }
-                      NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                      nm.notify(ID, build(title, text, when));
-                  } catch (Exception e) { }
-              }
-          }
-          JAVA
-
-          cat > "$D/BootReceiver.java" <<'JAVA'
-          package com.orjinaladam.katarcuzdani;
-
-          import android.content.BroadcastReceiver;
-          import android.content.Context;
-          import android.content.Intent;
-
-          public class BootReceiver extends BroadcastReceiver {
-              @Override
-              public void onReceive(Context ctx, Intent intent) {
-                  try {
-                      if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
-                          && ctx.getSharedPreferences("vakit", 0).getBoolean("on", false)) {
-                          VakitServisi.startSvc(ctx);
-                      }
-                  } catch (Exception e) { }
-              }
-          }
-          JAVA
-
-          npx cap sync android
-
-          python3 - <<'PY'
-          import re
-
-          m_path = 'android/app/src/main/AndroidManifest.xml'
-          with open(m_path, 'r', encoding='utf-8') as f:
-              m = f.read()
-
-          perms = '''    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-          </manifest>'''
-
-          svc = '''        <service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse">
-                      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown" />
-                  </service>
-                  <receiver android:name=".BootReceiver" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.BOOT_COMPLETED" />
-                      </intent-filter>
-                  </receiver>
-              </application>'''
-
-          m = m.replace('</manifest>', perms).replace('</application>', svc)
-          with open(m_path, 'w', encoding='utf-8') as f:
-              f.write(m)
-
-          with open('www/index.html', 'r', encoding='utf-8') as f:
-              html = f.read()
-          ver_match = re.search(r"VERSION\s*=\s*['\"]([^'\"]+)['\"]", html)
-          ver = ver_match.group(1) if ver_match else '1.5.1'
-
-          g_path = 'android/app/build.gradle'
-          with open(g_path, 'r', encoding='utf-8') as f:
-              g = f.read()
-          g = re.sub(r'versionCode\s*=?\s*\d+', 'versionCode ${{ github.run_number }}', g)
-          g = re.sub(r'versionName\s*=?\s*["\'][^"\']+["\']', f'versionName "{ver}"', g)
-          with open(g_path, 'w', encoding='utf-8') as f:
-              f.write(g)
-          PY
-
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cebimde-katar-apk
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Imzali surum
-        if: env.KS_B64 != ''
-        continue-on-error: true
-        working-directory: app/android
-        run: |
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          export KS_PATH="$RUNNER_TEMP/release.jks"
-          printf '%s\n' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
-          ./gradlew bundleRelease assembleRelease
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cebimde-katar-release
-          path: |
-            app/android/app/build/outputs/bundle/release/app-release.aab
-            app/android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: ignore
-          
+<div id="p6" hidden>
+<h2>Ayarlar ve hakkında</h2><p class="lead">Cebimde Katar · Sürüm <span id="ver"><
