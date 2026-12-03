@@ -16,7 +16,7 @@ jobs:
         run: |
           mkdir app && cd app
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
+          npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
           mkdir www && cp ../index.html www/index.html
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Katar Cuzdani","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
