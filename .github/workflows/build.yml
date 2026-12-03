@@ -26,16 +26,45 @@ jobs:
           mkdir www && cp ../index.html www/index.html
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Cebimde Katar","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
-          mkdir assets && cp ../assets/*.png assets/
-          npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan simge kullanilacak"
+
+          # Simge (varsa)
+          if ls ../assets/*.png >/dev/null 2>&1; then
+            mkdir assets && cp ../assets/*.png assets/
+            npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
+          else
+            echo "assets/*.png yok, varsayilan simge kullanilacak"
+          fi
+
+          # Bildirim ikonu (dosya gerekmez, burada uretiliyor)
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M12,3a9,9 0,1 0,9 9c0,-0.46 -0.04,-0.92 -0.1,-1.36a5.39,5.39 0,0 1,-4.4 2.26a5.4,5.4 0,0 1,-5.4 -5.4c0,-1.81 0.89,-3.42 2.26,-4.4C12.92,3.04 12.46,3 12,3z"/>
+          </vector>
+          XML
+          sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_vakit.xml
+
+          # Native Java (varsa) + servis/receiver sadece Java varsa eklenir
           D=android/app/src/main/java/com/orjinaladam/katarcuzdani
-          mkdir -p $D android/app/src/main/res/drawable
-          cp ../native/*.java $D/
-          if [ -f ../native/ezan.mp3 ]; then mkdir -p android/app/src/main/res/raw && cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3; fi
-          cp ../native/ic_stat_vakit.xml android/app/src/main/res/drawable/
+          HAS_NATIVE=0
+          if ls ../native/*.java >/dev/null 2>&1; then
+            mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
+          fi
+          # Ezan sesi (varsa)
+          if [ -f ../native/ezan.mp3 ]; then
+            mkdir -p android/app/src/main/res/raw && cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
+          fi
+
           npx cap sync android
+
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
+          if [ "$HAS_NATIVE" = "1" ]; then
+            sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
+          fi
+
           sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.5.0"/' android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
@@ -58,3 +87,4 @@ jobs:
             app/android/app/build/outputs/bundle/release/app-release.aab
             app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: ignore
+          
