@@ -19,17 +19,16 @@ jobs:
           java-version: 21
       - name: APK olustur
         run: |
-          mkdir app && cd app
+          mkdir -p app && cd app
           npm init -y
           npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
           npm i -D @capacitor/assets
-          mkdir www && cp ../index.html www/index.html
+          mkdir -p www && cp ../index.html www/index.html
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Cebimde Katar","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
           npx cap add android
 
-          # Simge (varsa)
           if ls ../assets/*.png >/dev/null 2>&1; then
-            mkdir assets && cp ../assets/*.png assets/
+            mkdir -p assets && cp ../assets/*.png assets/
             npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
           else
             echo "assets/*.png yok, uretilen bayrak simgesi kullanilacak"
@@ -79,7 +78,6 @@ jobs:
             sed -i 's/#FFFFFF/#E30A17/I' android/app/src/main/res/values/ic_launcher_background.xml || true
           fi
 
-          # Bildirim ikonu (dosya gerekmez, burada uretiliyor)
           mkdir -p android/app/src/main/res/drawable
           cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -91,13 +89,11 @@ jobs:
           XML
           sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_vakit.xml
 
-          # Native Java (varsa) + servis/receiver sadece Java varsa eklenir
           D=android/app/src/main/java/com/orjinaladam/katarcuzdani
           HAS_NATIVE=0
           if ls ../native/*.java >/dev/null 2>&1; then
             mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
           fi
-          # Ezan sesi (varsa)
           if [ -f ../native/ezan.mp3 ]; then
             mkdir -p android/app/src/main/res/raw && cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
           fi
@@ -109,12 +105,12 @@ jobs:
             sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           fi
 
-          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.6.0"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.6.2"/' android/app/build.gradle
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: cebimde-katar-apk
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/android/app/build/outputs/apk/debug/*.apk
       - name: Imzali surum
         if: env.KS_B64 != ''
         continue-on-error: true
@@ -122,7 +118,8 @@ jobs:
         run: |
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export KS_PATH="$RUNNER_TEMP/release.jks"
-          printf '%s\n' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
+          printf '%s
+' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
           ./gradlew bundleRelease assembleRelease
       - uses: actions/upload-artifact@v4
         with:
@@ -131,4 +128,3 @@ jobs:
             app/android/app/build/outputs/bundle/release/app-release.aab
             app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: ignore
-          
