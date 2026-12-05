@@ -6,11 +6,11 @@
 <title>Cebimde Katar</title>
 <style>
 :root{--bg:#f7f4ee;--surface:#fff;--ink:#1b1a1c;--muted:#77716b;--accent:#7a1230;--accent-deep:#4d091d;--on:#fff;--good:#1d6b44;--bad:#a8341f;--line:#e4ddd2;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121113;--surface:#1b1a1d;--ink:#f1ede6;--muted:#9a948c;--accent:#d4607f;--accent-deep:#8e324b;--on:#121113;--good:#6fcf97;--bad:#f08a72;--line:#2c2a2e}}
 :root[data-theme="dark"]{--bg:#121113;--surface:#1b1a1d;--ink:#f1ede6;--muted:#9a948c;--accent:#d4607f;--accent-deep:#8e324b;--on:#121113;--good:#6fcf97;--bad:#f08a72;--line:#2c2a2e}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;-webkit-tap-highlight-color:transparent}
 main{max-width:480px;margin:0 auto;padding:12px 18px 116px}
 main>div:not([hidden]){animation:pageIn .22s cubic-bezier(.22,1,.36,1)}
@@ -68,7 +68,7 @@ select{font:inherit;font-size:15px;padding:8px 12px;border:1.5px solid var(--lin
 #p7 .card:active,.card:active{transform:translateY(2px) scale(.99);border-bottom-width:2px;border-color:var(--accent)}
 .card small{display:block;color:var(--muted);font-size:13px;margin-top:3px;font-weight:400}
 button.back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--accent);border:1.5px solid var(--accent);border-bottom-width:3px;font-weight:600;font-size:15px;padding:9px 18px 9px 14px;margin:0 0 16px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-button.back:before{content:"\2190";font-size:18px;line-height:1}
+button.back:before{content:" 90";font-size:18px;line-height:1}
 .comp{position:relative;width:250px;height:250px;margin:22px auto 10px;border-radius:50%;border:2px solid var(--line);background:var(--surface);box-shadow:inset 0 6px 20px rgba(0,0,0,.12),0 10px 26px rgba(0,0,0,.12);transition:border-color .2s,box-shadow .2s}
 .comp.ok{border-color:var(--good);box-shadow:0 0 0 6px rgba(29,107,68,.2)}
 .comp:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:10px solid var(--accent);border-top:0}
@@ -181,4 +181,4 @@ details button{margin-top:12px}
 <p class="note">Komisyon tutardan düşülür. Kur boşsa canlı kur kullanılır. Bu yaklaşık bir hesaptır.</p></div>
 
 <div id="p10" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Altın</h2><p class="lead" id="gsrc">Gram altın, ons fiyatından hesaplanır.</p>
-<ul class="t" id="glist" st
+<ul class="t" id="glist" style="font-size:15px"></
