@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Katar Rehberi</title>
+<style>
+:root{--bg:#f7f4ee;--surface:#fff;--ink:#1b1a1c;--muted:#77716b;--accent:#7a1230;--on:#fff;--good:#1d6b44;--bad:#a8341f;--line:#e4ddd2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121113;--surface:#1b1a1d;--ink:#f1ede6;--muted:#9a948c;--accent:#d4607f;--on:#121113;--good:#6fcf97;--bad:#f08a72;--line:#2c2a2e}}
+:root[data-theme="dark"]{--bg:#121113;--surface:#1b1a1d;--ink:#f1ede6;--muted:#9a948c;--accent:#d4607f;--on:#121113;--good:#6fcf97;--bad:#f08a72;--line:#2c2a2e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:480px;margin:0 auto;padding:12px 18px 110px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+h1{font-family:Georgia,serif;font-size:22px;font-weight:600;margin:0}
+.theme{background:transparent;color:var(--ink);border:1px solid var(--line);width:40px;height:40px;padding:0;font-size:18px;border-radius:50%}
+.rate{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:22px;color:var(--muted);font-size:14px}
+.rate input{width:84px;font-size:16px;padding:6px 8px;text-align:right}
+.rate span:last-child{margin-left:auto;font-size:12px}
+h2{font-family:Georgia,serif;font-size:20px;font-weight:600;margin:0 0 4px}
+.lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}
+input{width:100%;font:inherit;font-size:22px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+input[type=text],input[type=date]{font-size:16px}
+input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;border:0;border-radius:10px;background:var(--accent);color:var(--on);padding:12px 16px;cursor:pointer}
+.chips{display:flex;gap:8px;margin-top:12px}
+.chips button{background:transparent;color:var(--ink);border:1px solid var(--line);padding:7px 14px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{margin-top:22px;padding:16px 0 0;border-top:1px solid var(--line)}
+.out b{display:block;font-family:Georgia,serif;font-size:26px;font-weight:600}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+a{color:var(--accent)}
+ul{list-style:none;margin:16px 0 0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+li small{display:block;color:var(--muted);font-size:12px}
+li button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:5px 10px;font-size:12px}
+.t li{font-size:18px;font-variant-numeric:tabular-nums}
+.t li.next{color:var(--accent);font-weight:600}
+.next-box{padding:18px 0 4px}
+.next-box b{font-family:Georgia,serif;font-size:42px;font-weight:600;display:block;line-height:1.1}
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:456px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:6px;display:flex;gap:6px;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;color:var(--muted);border-radius:18px;padding:10px 2px 9px;font-size:12px;transition:background .2s,color .2s}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--on);font-weight:600}
+.hb{display:flex;gap:8px}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);font-size:14px;margin:10px 0 0}
+details button{margin-top:12px}
+h1{display:flex;align-items:center;gap:10px}h1 svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.rate{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(145deg,#b02a50,#4a0c1f);border-radius:24px;padding:22px;margin:6px 0 16px;box-shadow:0 14px 30px rgba(74,12,31,.35)}
+.hero:before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,#c98c1e 70%);opacity:.9;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.hero:after{content:"";position:absolute;right:-8px;top:-20px;width:110px;height:110px;border-radius:50%;background:#7a1230;opacity:.95}
+.hero>*{position:relative;z-index:1;color:#fff!important}
+.hero b{font-size:44px;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:4px 0}
+.t li{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:13px 16px}
+.t li.next{background:var(--accent);color:var(--on);border-color:var(--accent);box-shadow:0 8px 18px rgba(122,18,48,.25)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.row small{display:block;color:var(--muted);font-size:12px}
+select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.sw{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;padding:0;border:0;flex:none}
+.sw:checked{background:var(--accent)}.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw:checked:after{left:21px}
+.ver{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+button,.btn{border-radius:999px;box-shadow:0 6px 16px rgba(122,18,48,.20);transition:transform .15s,box-shadow .15s,background .2s;-webkit-tap-highlight-color:transparent}
+button:active,.btn:active{transform:scale(.96);box-shadow:0 2px 6px rgba(122,18,48,.18)}
+.btn{display:inline-block;background:var(--accent);color:var(--on);padding:12px 22px;text-decoration:none;margin-top:12px}
+.chips button,li button,.theme,nav button,select{box-shadow:none}
+.chips button{padding:8px 18px}li button{padding:6px 14px}
+input,select{border-radius:16px}.hero,.rate,.t li{border-radius:22px}
+#p7 .card,.card{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:10px;box-shadow:none;font-size:16px}
+.card small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.back{background:transparent;color:var(--muted);box-shadow:none;padding:4px 0;margin-bottom:6px}
+.comp{position:relative;width:250px;height:250px;margin:22px auto 10px;border-radius:50%;border:2px solid var(--line);background:var(--surface);box-shadow:inset 0 6px 20px rgba(0,0,0,.12),0 10px 26px rgba(0,0,0,.12);transition:border-color .2s}
+.comp.ok{border-color:var(--good);box-shadow:0 0 0 6px rgba(29,107,68,.2)}
+.comp:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:10px solid var(--accent);border-top:0}
+#needle{position:absolute;inset:0;transition:transform .12s linear}
+#needle:before{content:"";position:absolute;left:50%;top:22px;margin-left:-14px;border:14px solid transparent;border-bottom:96px solid var(--accent);border-top:0;border-radius:4px}
+#needle:after{content:"🕋";position:absolute;left:50%;top:-4px;margin-left:-14px;font-size:26px}
+#qdeg{display:block;text-align:center;font-family:Georgia,serif;font-size:28px;margin:6px 0 14px}
+#chart svg{display:block;margin-top:14px}.ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.dot{fill:var(--accent)}.tx{font-size:11px;fill:var(--muted)}
+.chips button.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.gz{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+.gz h3{font:600 17px Georgia,serif;margin:0 0 2px}.gz .tag{font-size:12px;color:var(--accent)}.gz p{margin:6px 0 10px;color:var(--muted);font-size:14px}.gz a.btn{margin:0;padding:8px 16px;font-size:14px}
+
+#splash{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;pointer-events:none;animation:spOut 2.1s ease forwards}
+.spi{text-align:center;animation:spIn 1s cubic-bezier(.2,.8,.2,1) both}
+.spf{display:flex;gap:14px;align-items:center;justify-content:center}
+.spf svg{display:block;height:62px;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.spf .f1{width:93px}.spf .f2{width:93px}
+.spt{font:600 26px Georgia,serif;margin-top:22px;color:var(--ink)}.sps{font-size:13px;color:var(--muted);margin-top:4px;letter-spacing:.5px}
+@keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes spOut{0%,72%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash{animation-duration:1.2s}.spi{animation:none}}
+button.back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--accent);border:1.5px solid var(--accent);font-weight:600;font-size:15px;padding:9px 18px 9px 14px;margin:0 0 16px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+button.back:before{content:"\2190";font-size:18px;line-height:1}
+nav button{color:var(--ink);opacity:.7}nav button[aria-selected="true"]{opacity:1}
+.gz p.sz-ar{direction:rtl;text-align:right;font-size:30px;line-height:1.35;color:var(--ink);margin:10px 0 4px}
+.gz p.sz-ok{color:var(--accent);font-weight:600;font-size:16px;margin:2px 0 4px}
+.gz p.sz-en{font-size:13px;margin:0}
+.szh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.szh button{padding:6px 12px;font-size:13px;flex:none;box-shadow:none;background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.sos{background:var(--accent);color:var(--on);border-radius:22px;padding:14px 18px;margin-bottom:14px;font-size:15px}.sos a{color:var(--on);font-weight:700}
+
+/* Duolingo tarzı renkli görünüm */
+:root{--bg:#fff;--surface:#fff;--ink:#3c3c3c;--muted:#777;--accent:#58cc02;--sh:#46a302;--on:#fff;--good:#46a302;--bad:#ea2b2b;--line:#e5e5e5;--field:#f4f4f4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--surface:#1f2c33;--ink:#f1f7fb;--muted:#92a6b0;--accent:#58cc02;--sh:#46a302;--on:#fff;--good:#7ddc30;--bad:#ff7b7b;--line:#37464f;--field:#17252c}}
+:root[data-theme="dark"]{--bg:#131f24;--surface:#1f2c33;--ink:#f1f7fb;--muted:#92a6b0;--accent:#58cc02;--sh:#46a302;--on:#fff;--good:#7ddc30;--bad:#ff7b7b;--line:#37464f;--field:#17252c}
+.dummy-amoled{}
+:root[data-theme="amoled"]{--bg:#000;--surface:#0b0b0b;--ink:#f1f7fb;--muted:#8a9aa3;--accent:#58cc02;--sh:#46a302;--on:#fff;--good:#7ddc30;--bad:#ff7b7b;--line:#252525;--field:#111}
+#p1{--accent:#58cc02;--sh:#46a302}#p2{--accent:#1cb0f6;--sh:#1899d6}#p4{--accent:#ce82ff;--sh:#a568cc}#p5{--accent:#ff9600;--sh:#cc7a00}#p7{--accent:#ff4b4b;--sh:#ea2b2b}#p6{--accent:#1cb0f6;--sh:#1899d6}#p15{--accent:#ffc800;--sh:#d9a900;--on:#4b3b00}
+body,button,input,select{font-family:"Nunito","Trebuchet MS",system-ui,-apple-system,Roboto,sans-serif}
+body{font-weight:600}
+h1,h2,h3,.out b,.next-box b,.spt,#qdeg,.gz h3{font-family:inherit;font-weight:800}
+h1{font-size:23px}h2{font-size:24px}
+button{font-weight:800;border-radius:16px;box-shadow:0 4px 0 var(--sh)}
+button:active,.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--sh)}
+.chips button,li button,.theme,select{box-shadow:0 3px 0 var(--line);border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.chips button:active,li button:active,.theme:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.chips button.on{background:var(--accent);color:var(--on);border-color:var(--accent);box-shadow:0 3px 0 var(--sh)}
+.theme{width:44px;height:44px;border-radius:14px}
+input,select{border:2px solid var(--line);background:var(--field);border-radius:16px;font-weight:700}
+input:focus{outline:none;border-color:var(--accent)}
+.sw{background:var(--line);border:0;box-shadow:none}.sw:checked{background:var(--accent)}
+.rate,.card,.gz,.t li,.wx,.aq{border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;background:var(--surface)}
+.t li.next{background:var(--accent);border-color:var(--sh);color:var(--on)}
+.sos{border-radius:20px;border-bottom:5px solid rgba(0,0,0,.2)}
+button.back{background:var(--surface);color:var(--accent);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+button.back:active{transform:translateY(3px);box-shadow:none}
+nav{border:2px solid var(--line);border-bottom-width:5px;border-radius:26px}
+nav button{font-weight:800;opacity:.75;box-shadow:none;border-radius:18px;background:transparent;color:var(--ink);border:0}
+nav button svg{width:25px;height:25px;stroke-width:2.2}
+nav button[aria-selected="true"]{opacity:1;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+nav button[data-t="p1"][aria-selected="true"]{background:#58cc02}nav button[data-t="p2"][aria-selected="true"]{background:#1cb0f6}nav button[data-t="p4"][aria-selected="true"]{background:#ce82ff}nav button[data-t="p5"][aria-selected="true"]{background:#ff9600}nav button[data-t="p7"][aria-selected="true"]{background:#ff4b4b}
+#p7 .card{border-left-width:10px;font-weight:800}
+#p7 .card:nth-of-type(5n+1){border-left-color:#ff4b4b}#p7 .card:nth-of-type(5n+2){border-left-color:#ff9600}#p7 .card:nth-of-type(5n+3){border-left-color:#ffc800}#p7 .card:nth-of-type(5n+4){border-left-color:#58cc02}#p7 .card:nth-of-type(5n+5){border-left-color:#1cb0f6}
+#p7 .card small{font-weight:600}
+.wx,.aq{margin-top:18px;padding:16px 18px}
+.wxh{display:flex;justify-content:space-between;align-items:center;gap:10px}.wxh b{font-size:17px}
+.wxh button{padding:6px 14px;font-size:15px}
+.wxm{display:flex;align-items:center;gap:14px;margin:10px 0 8px}
+.wxi{font-size:58px;line-height:1}
+.wxtemp{font-size:46px;font-weight:800;line-height:1;display:block}
+.wxdesc{color:var(--muted);font-weight:700}
+.wxs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}.wxs b{color:var(--ink)}
+.wxn{margin-top:10px;font-weight:700;font-size:14px;line-height:1.4}
+.aqh{display:flex;justify-content:space-between;align-items:center;gap:10px}.aqh b{font-size:17px}
+.aqb{padding:5px 12px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;background:var(--muted);text-align:center}
+.aqv{font-size:42px;font-weight:800;line-height:1.1;margin-top:8px}.aqv small{font-size:13px;color:var(--muted);margin-left:6px;font-weight:700}
+.aq p{margin:8px 0 6px;font-weight:700;line-height:1.4}
+.aq small.x{color:var(--muted);display:block;font-size:12px;margin-top:4px}
+
+:root{--g1:#9a6a0a;--g2:#d9a22b}
+:root[data-theme="dark"],:root[data-theme="amoled"]{--g1:#f2c14e;--g2:#ffe29a}
+h1{display:flex;align-items:center;gap:10px}
+.wm{display:inline-flex;flex-direction:column;line-height:1}
+.wm b{font:italic 800 26px/1 Georgia,"Noto Serif",serif;background:linear-gradient(100deg,var(--g1),var(--g2) 50%,var(--g1));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px;padding-right:2px}
+.wm i{font:800 10px/1 system-ui,sans-serif;letter-spacing:5px;color:var(--muted);margin-top:4px;font-style:normal}
+#splash{background:radial-gradient(circle at 50% 38%,#17708c,#08303e 72%)!important}
+.spe{width:132px;height:132px;display:block;margin:0 auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.spw{margin-top:20px;line-height:1}
+.spw b{font:italic 800 52px/1 Georgia,"Noto Serif",serif;background:linear-gradient(100deg,#f2c14e,#fff0b8 50%,#e0a82e);-webkit-background-clip:text;background-clip:text;color:transparent;display:block;padding:0 4px}
+.spw i{font:800 15px/1 system-ui,sans-serif;letter-spacing:9px;color:#bfe3ee;display:block;margin-top:10px;font-style:normal}
+.spo{color:#e0a82e;margin-top:16px;letter-spacing:2px;font-size:14px}
+#splash .sps{color:#bfe3ee;font-size:14px;margin-top:8px;letter-spacing:.5px}
+.zb{width:100%;height:96px;border-radius:14px;display:block;margin-bottom:10px}
+.gz p.why{margin-top:8px;color:var(--ink)}.gz p.why b{color:var(--accent)}
+.sg{display:flex;gap:14px;align-items:center}.sg svg{width:64px;height:64px;flex:none}.sg h3{margin:0 0 4px}.sg p{margin:0}
+.ln3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:800}.ln3 span{display:inline-block;width:16px;height:16px;border-radius:50%}
+.mt p{margin:6px 0;font-size:14px;line-height:1.5}
+.mt .st{color:var(--muted)}
+.mt .btn{display:inline-block;margin-top:8px}
+#p16,#p17{--accent:#1cb0f6;--sh:#1899d6}
+.chips{flex-wrap:wrap}
+.chips button.on{background:var(--accent)!important;color:var(--on)!important;border-color:var(--sh)!important}
+#glist li{font-size:14px;gap:8px;padding:12px 14px}#glist li span:first-child{flex:1.1}#glist li span:last-child{font-weight:800;text-align:right;flex:1.3}
+.zc{font-size:12px;color:var(--muted);margin:-2px 0 8px}.zc:empty{display:none}
+.zb{object-fit:cover}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="emb" viewBox="0 0 100 100"><defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14617a"/><stop offset="1" stop-color="#08303e"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc8a"/><stop offset="1" stop-color="#d9a22b"/></linearGradient><mask id="cm"><rect width="100" height="100" fill="#fff"/><circle cx="76" cy="21.5" r="9" fill="#000"/></mask></defs><circle cx="50" cy="50" r="48" fill="url(#eg)"/><circle cx="50" cy="50" r="45.5" fill="none" stroke="url(#gd)" stroke-width="2.4"/><circle cx="72" cy="24" r="11" fill="url(#gd)" mask="url(#cm)"/><path d="M50 20V58H24Z" fill="url(#gd)"/><path d="M55 34V58H74Z" fill="#f7dc8a" opacity=".92"/><path d="M50 20V60" stroke="#f7dc8a" stroke-width="1.6"/><path d="M14 60H86L80 72Q74 77 66 77H34Q24 76 20 72Z" fill="url(#gd)"/><path d="M12 84q6.3-5 12.7 0t12.7 0 12.7 0 12.7 0 12.7 0 12.7 0" fill="none" stroke="#7fd0e6" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></symbol><symbol id="fTR" viewBox="0 0 300 200"><rect width="300" height="200" fill="#e30a17"/><circle cx="108" cy="100" r="52" fill="#fff"/><circle cx="123" cy="100" r="42" fill="#e30a17"/><path d="M147.0 100.0L168.4 107.0L168.4 129.5L181.7 111.3L203.1 118.2L189.8 100.0L203.1 81.8L181.7 88.7L168.4 70.5L168.4 93.0Z" fill="#fff"/></symbol><symbol id="fQA" viewBox="0 0 150 100"><rect width="150" height="100" fill="#8a1538"/><path d="M0 0H40L57 5.56L40 11.11L57 16.67L40 22.22L57 27.78L40 33.33L57 38.89L40 44.44L57 50.00L40 55.56L57 61.11L40 66.67L57 72.22L40 77.78L57 83.33L40 88.89L57 94.44L40 100.00H0Z" fill="#fff"/></symbol></defs></svg>
+<div id="splash" aria-hidden="true"><div class="spi"><svg class="spe" viewBox="0 0 100 100"><use href="#emb"/></svg><div class="spw"><b>Katar</b><i>REHBERİ</i></div><div class="spo">◆ ━━ ◆</div><div class="sps">Katar'daki Türkler için</div></div></div>
+<main>
+<header><h1><svg viewBox="0 0 100 100" width="40" height="40" aria-hidden="true" style="flex:none"><use href="#emb"/></svg><span class="wm"><b>Katar</b><i>Rehberi</i></span></h1><div class="hb"><button class="theme" id="gear" type="button" aria-label="Ayarlar ve hakkında">⚙</button><button class="theme" id="theme" type="button" aria-label="Gece / gündüz">☾</button></div></header>
+<div class="rate"><span>1 QAR =</span><input id="rate" type="number" inputmode="decimal" step="0.01" value="13.92" aria-label="1 QAR kaç TL"><span>TL</span><span id="rsrc">Canlı kur bekleniyor</span></div>
+
+<div id="p1">
+<h2>Çevirici</h2><p class="lead">Riyali liraya, lirayı riyale çevir.</p>
+<label for="qar">Katar riyali (QAR)</label><input id="qar" type="number" inputmode="decimal" placeholder="0">
+<div class="chips" id="chips"></div>
+<label for="tl">Türk lirası (TL)</label><input id="tl" type="number" inputmode="decimal" placeholder="0">
+<div class="wx" id="wx">
+<div class="wxh"><b id="wxplace">Konum alınıyor…</b><button id="wxref" type="button" aria-label="Hava durumunu yenile">↻</button></div>
+<div class="wxm"><span id="wxico" class="wxi">⛅</span><div><span id="wxt" class="wxtemp">--°</span><span id="wxd" class="wxdesc">Yükleniyor…</span></div></div>
+<div class="wxs"><span>Hissedilen <b id="wxf">--</b></span><span>Nem <b id="wxh">--</b></span><span>Rüzgar <b id="wxw">--</b></span></div>
+<div class="wxn" id="wxn"></div>
+</div>
+<div class="aq" id="aq">
+<div class="aqh"><b>Hava kalitesi</b><span id="aqb" class="aqb">--</span></div>
+<div class="aqv"><span id="aqv">--</span><small>AQI</small></div>
+<p id="aqt">Hava kalitesi yükleniyor…</p>
+<small class="x" id="aqx"></small>
+<small class="x" id="wxu">Veriler konumuna göre Open-Meteo'dan gelir. Bilgi amaçlıdır, tıbbi tavsiye değildir.</small>
+</div>
+</div>
+
+<div id="p2" hidden>
+<h2>Nereden almalı?</h2><p class="lead">İki fiyatı yaz, hangisi ucuz görürsün.</p>
+<div class="grid"><div><label for="pq">Katar (QAR)</label><input id="pq" type="number" inputmode="decimal"></div><div><label for="pt">Türkiye (TL)</label><input id="pt" type="number" inputmode="decimal"></div></div>
+<div class="out" id="cres" hidden><b id="cbig"></b><span id="csub"></span></div>
+<p class="note">Kargo, gümrük ve garanti farkı dahil değildir.</p>
+<h2 style="margin-top:30px">İndirim hesapla</h2><p class="lead">Örnek: 100 fiyat, %30 indirim, yeni fiyat 70.</p>
+<div class="grid"><div><label for="dp">Fiyat</label><input id="dp" type="number" inputmode="decimal" placeholder="100"></div><div><label for="dr">İndirim (%)</label><input id="dr" type="number" inputmode="decimal" placeholder="30"></div></div>
+<div class="out" id="dres" hidden><b id="dbig"></b><span id="dsub"></span></div>
+<p class="lead" style="margin-top:24px">Ya da eski ve yeni fiyattan indirimi bul:</p>
+<div class="grid"><div><label for="do">Eski fiyat</label><input id="do" type="number" inputmode="decimal" placeholder="200"></div><div><label for="dn">Yeni fiyat</label><input id="dn" type="number" inputmode="decimal" placeholder="150"></div></div>
+<div class="out" id="dres2" hidden><b id="dbig2"></b><span id="dsub2"></span></div>
+</div>
+
+<div id="p4" hidden>
+<h2>Namaz vakitleri</h2><p class="lead" id="psrc">Doha · Katar yöntemi</p>
+<div class="hero"><span id="nname"></span><b id="ntime"></b><span id="nleft"></span></div>
+<ul class="t" id="tlist"></ul>
+</div>
+
+<div id="p5" hidden>
+<h2>Vize ve belge takibi</h2><p class="lead">Bitiş tarihini yaz, kaç gün kaldığını gör.</p>
+<label for="vn">Belge</label><input id="vn" type="text" placeholder="İqama, vize, pasaport…">
+<label for="vd">Bitiş tarihi</label><input id="vd" type="date">
+<button id="vadd" type="button" style="margin-top:14px;width:100%">Ekle</button>
+<ul id="vlist"></ul>
+</div>
+<div id="p7" hidden><h2>Daha fazlası</h2><p class="lead">Araçlar ve rehber.</p>
+<button class="card" data-go="p15" type="button">🗣️ Acil ve günlük kelimeler<small>Arapça · İngilizce · Türkçe okunuş</small></button>
+<button class="card" data-go="p16" type="button">🚦 Trafik işaretleri<small>Resimli, Türkçe anlamlı</small></button>
+<button class="card" data-go="p17" type="button">🚇 Doha Metro<small>Hatlar, duraklar, nereye gidilir</small></button>
+<button class="card" data-go="p8" type="button">🧭 Kıble pusulası<small>Doha'dan Kâbe yönü</small></button>
+<button class="card" data-go="p9" type="button">💸 Para gönderme<small>Hangi yol daha kârlı?</small></button>
+<button class="card" data-go="p10" type="button">🪙 Altın<small>Gram, çeyrek, ata ve bilezik fiyatları</small></button>
+<button class="card" data-go="p12" type="button">🌙 Ramazan imsakiyesi<small>30 gün imsak ve iftar saatleri</small></button>
+<button class="card" data-go="p13" type="button">📈 Kur ve altın grafiği<small>Fiyatın zaman içindeki seyri</small></button>
+<button class="card" data-go="p11" type="button">📖 Bilgi ve acil numaralar<small>Acil numaralar, bağlantılar, Hicri takvim</small></button>
+<button class="card" data-go="p14" type="button">🏜️ Gezilecek yerler<small>Katar'da görülmesi gereken 18 yer</small></button></div>
+<div id="p8" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Kıble pusulası</h2><p class="lead" id="qinfo"></p>
+<div class="comp" id="comp"><div id="needle"></div></div><b id="qdeg">--</b>
+<button id="qstart" type="button" style="display:block;margin:0 auto">Pusulayı başlat</button>
+<p class="note">Telefonu yere paralel tut, metal ve mıknatıstan uzak dur. Ok yukarıyı gösterince Kıble'ye bakıyorsun.</p></div>
+<div id="p9" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Para gönderme</h2><p class="lead">Katar'dan Türkiye'ye iki yolu karşılaştır. Komisyon ve kuru kendi gördüğün değerlerle yaz.</p>
+<label for="sm">Göndereceğin tutar (QAR)</label><input id="sm" type="number" inputmode="decimal">
+<div class="grid"><div><label for="f1">1. yol komisyon (QAR)</label><input id="f1" type="number" inputmode="decimal"><label for="k1">1. yol kur (TL)</label><input id="k1" type="number" inputmode="decimal"></div><div><label for="f2">2. yol komisyon (QAR)</label><input id="f2" type="number" inputmode="decimal"><label for="k2">2. yol kur (TL)</label><input id="k2" type="number" inputmode="decimal"></div></div>
+<div class="out" id="mres" hidden><b id="mbig"></b><span id="msub"></span></div>
+<p class="note">Komisyon tutardan düşülür. Kur boşsa canlı kur kullanılır. Bu yaklaşık bir hesaptır.</p></div>
+<div id="p10" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Altın</h2><p class="lead" id="gsrc">Gram altın, ons fiyatından hesaplanır.</p>
+<ul class="t" id="glist" style="font-size:15px"></ul>
+<p class="note">Bunlar uluslararası ons fiyatından hesaplanan ham değerlerdir. Kuyumcu ve Harem Altın gibi yerlerdeki fiyatlara işçilik, prim ve vergi eklenir, bu yüzden daha yüksektir. Kulplu bilezik için 22 ayar satırına bak, işçilik ayrıca eklenir. Alış satış için kuyumcuya sor.</p></div>
+<div id="p11" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Bilgi ve acil numaralar</h2><p class="lead">Hicri bugün: <b id="hdate">-</b></p>
+<ul class="t" id="hlist" style="font-size:15px"></ul>
+<details open><summary>Acil numaralar</summary><p><a href="tel:999">999</a> · Acil (polis, ambulans, itfaiye)</p><p><a href="tel:16000">16000</a> · Sağlık Bakanlığı hattı</p></details>
+<details><summary>Resmi bağlantılar</summary><p><a href="https://hukoomi.gov.qa" target="_blank" rel="noopener">Hukoomi (devlet portalı)</a></p><p><a href="https://www.moi.gov.qa" target="_blank" rel="noopener">İçişleri Bakanlığı</a></p><p><a href="https://doha.be.mfa.gov.tr" target="_blank" rel="noopener">T.C. Doha Büyükelçiliği</a></p></details>
+<details><summary>Resmi tatiller</summary><p>18 Aralık: Katar Ulusal Günü. Şubatın 2. Salısı: Spor Günü. Bayram tatilleri her yıl resmî duyuruyla belli olur.</p></details>
+<p class="note">Hicri tarih tahminidir, ay görünümüne göre bir gün farklı olabilir. Numaraları ve bağlantıları resmî kaynaktan doğrula.</p></div>
+<div id="p12" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Ramazan imsakiyesi</h2><p class="lead" id="isrc">İmsak · İftar</p><ul class="t" id="ilist" style="font-size:15px"></ul></div>
+<div id="p13" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Fiyat grafiği</h2><p class="lead">Haftalık, aylık veya 3 aylık seyri gör. Geçmiş değerler internetten alınır, ilk açılışta dolması biraz sürebilir.</p>
+<div class="chips" id="gchips"><button type="button" data-k="k" class="on">1 QAR / TL</button><button type="button" data-k="g">Gram altın (TL)</button></div>
+<div class="chips" id="grchips" style="margin-top:10px"><button type="button" data-r="7">Haftalık</button><button type="button" data-r="30" class="on">Aylık</button><button type="button" data-r="90">3 ay</button></div>
+<div id="chart"></div><p class="note" id="gsum"></p></div>
+<div id="p14" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Gezilecek yerler</h2><p class="lead">Katar'da görülmesi gereken yerler. Fotoğraflar internetten gelir, internet yoksa çizim görünür.</p>
+<div class="chips" id="zchips"><button type="button" data-k="" class="on">Hepsi</button><button type="button" data-k="k">Kültür</button><button type="button" data-k="d">Doğa</button><button type="button" data-k="s">Şehir</button></div>
+<div id="zlist" style="margin-top:16px"></div>
+<p class="note">Giriş ücretleri ve saatleri değişebilir, gitmeden kontrol et. Haziran–Eylül çok sıcak, açık hava yerlerini akşam gez. En rahat mevsim Kasım–Mart.</p></div>
+<div id="p15" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Acil ve günlük kelimeler</h2><p class="lead">Arapça bilmesen de oku: büyük yazıyı göster ya da altındaki okunuşu söyle.</p>
+<div class="sos">Katar'da acil durumda <a href="tel:999">999</a> numarasını ara (polis, ambulans, itfaiye). Sağlık danışma hattı <a href="tel:16000">16000</a>, elektrik ve su arızası <a href="tel:991">991</a>.<br><button id="shareloc" type="button" style="margin-top:10px;background:#fff;color:#4b3b00;box-shadow:0 4px 0 rgba(0,0,0,.25)">📍 Konumumu WhatsApp ile gönder</button><span id="slmsg" style="display:block;font-size:13px;margin-top:6px"></span></div>
+<div class="chips" id="szchips"><button type="button" data-k="a" class="on">Acil</button><button type="button" data-k="g">Günlük</button><button type="button" data-k="y">Yol ve alışveriş</button></div>
+<div id="szlist" style="margin-top:16px"></div>
+<p class="note">Okunuşlar yaklaşık, Türkçe harflerle yazılmıştır. Arapça günlük konuşmada bölgeye göre küçük farklar olur ama bunlar her yerde anlaşılır. Sesli dinleme için telefonda Arapça ses paketi gerekir: Ayarlar, Genel yönetim, Dil, Metin okuma, dişli simgesi, Dil, Arapça, indir. Ses paketi yoksa 🔊 düğmesi sessiz kalır.</p></div>
+<div id="p16" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Trafik işaretleri</h2><p class="lead">Katar'daki işaretlerin çoğu Türkiye'dekilere benzer. Yazılar Arapça ve İngilizce olur.</p>
+<div id="sglist"></div>
+<details open><summary>Katar'da trafik için kısa notlar</summary><p>Emniyet kemeri zorunludur.</p><p>Araç kullanırken telefonla konuşmak ve mesaj yazmak yasaktır.</p><p>Hız kameraları ve radarlar yaygındır, limitlere dikkat et.</p><p>Kırmızı ışık ve hız ihlallerinde cezalar ağırdır.</p></details>
+<p class="note">Çizimler basitleştirilmiştir. Güncel kurallar ve cezalar için İçişleri Bakanlığı trafik sayfasına bak.</p></div>
+<div id="p17" hidden><button class="back" data-go="p7" type="button">Geri</button><h2>Doha Metro</h2><p class="lead">Üç hat var. Hepsi Msheireb'de buluşur.</p>
+<div class="mt" id="mtlines"></div>
+<h2 style="margin-top:22px;font-size:19px">Nereye gitmek istiyorsun?</h2>
+<div class="chips" id="mtchips"></div>
+<div class="gz" id="mtres" style="margin-top:14px"><p>Bir yer seç.</p></div>
+<details open><summary>Aktarma ve saatler</summary><p><b>Msheireb:</b> Kırmızı, Yeşil ve Altın hat burada kesişir. <b>Al Bidda:</b> Kırmızı ve Yeşil hat arasında aktarma yapılır.</p><p>Çalışma saatleri dönemine, Cuma gününe ve özel etkinliklere göre değişir. Son bilinen saatler: Cumartesi-Perşembe 05:00-01:00, Cuma 09:00 civarı başlar. Güncel saat için Qatar Rail'e bak.</p><p>İstasyonlardan çevreye <b>Metrolink</b> servis otobüsleri bağlanır.</p></details>
+<p class="note">Anlık sefer saatlerini veren açık bir servis bulamadım. Canlı bilgi için Qatar Rail uygulamasını veya sitesini kullan. Duraklar başlıca olanlardır, tam liste için resmi haritaya bak.</p>
+<a class="btn" href="https://www.qr.com.qa" target="_blank" rel="noopener">Qatar Rail sitesi</a> <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Doha+Metro" target="_blank" rel="noopener">Haritada ara</a></div>
+<div id="p6" hidden><button class="back" data-go="p1" type="button">Geri</button>
+<h2>Ayarlar ve hakkında</h2><p class="lead">Katar Rehberi · Sürüm <span id="ver"></span></p>
+<details open><summary>Genel ayarlar</summary>
+<div class="row"><span>Tüm bildirimler<small>Açınca telefon izin ister. Kapatınca hatırlatıcılar dahil hepsi durur.</small></span><input class="sw" id="s-all" type="checkbox"></div>
+<div class="row"><span>Tema<small>AMOLED: tam siyah, pil tasarrufu</small></span><select id="s-theme"><option value="auto">Sistem</option><option value="light">Gündüz</option><option value="dark">Gece</option><option value="amoled">AMOLED siyah</option></select></div>
+<div class="row"><span>Güncelleme sıklığı<small>Kur ve namaz vakitleri</small></span><select id="s-hrs"><option value="1">Her saat</option><option value="5">5 saatte bir</option></select></div>
+<div class="row"><span>Sabit bildirim<small>Geri sayımlı, kapalıyken de canlı kalır</small></span><input class="sw" id="s-on" type="checkbox"></div>
+<div class="row"><span>Vakit hatırlatıcı<small>Vakitten önce haber ver</small></span><select id="s-rem"><option value="-1">Kapalı</option><option value="0">Vakit girince</option><option value="5">5 dk önce</option><option value="10">10 dk önce</option><option value="15">15 dk önce</option><option value="30">30 dk önce</option></select></div>
+<div class="row"><span>Belge hatırlatma<small>İqama/vize bitmeden 30, 7, 1 gün önce</small></span><input class="sw" id="s-doc" type="checkbox"></div>
+<div class="row"><span>Hatırlatma sesi<small>Ezan seçeneği için ezan.mp3 yüklenmiş olmalı</small></span><select id="s-snd"><option value="chime">Bildirim sesi</option><option value="ezan">Ezan</option><option value="def">Telefonun sesi</option></select></div>
+<div class="row"><span>12 saat gösterimi<small>Örn. 05:30 ÖS</small></span><input class="sw" id="s-12" type="checkbox"></div>
+<div class="row"><span>Son güncelleme<small id="s-last">-</small></span><button id="s-now" type="button">Şimdi güncelle</button></div>
+</details>
+<details><summary>Geliştiriciye mesaj</summary><p>Hata, öneri veya isteklerini yaz. Mesajın <b>Yasin YAZAR</b>'a ulaşır.</p><a class="btn" id="mailto" href="#">Mail gönder</a></details>
+<details><summary>Uygulama hakkında</summary><p>Katar'da yaşayan Türkler için kur, fiyat ve altın karşılaştırma, para gönderme hesabı, namaz vakitleri, kıble ve belge takibi uygulaması.</p><p>Geliştirici: <b>Orjinal Adam</b></p></details>
+<details><summary>Telif hakkı</summary><p>© 2026 Orjinal Adam. Tüm hakları saklıdır. Uygulamanın tasarımı, metinleri ve kodu izinsiz kopyalanamaz, çoğaltılamaz veya dağıtılamaz.</p></details>
+<details><summary>Gizlilik politikası</summary><p>Hesap açmazsın, kişisel veri toplamayız ve hiçbir sunucuya göndermeyiz. Yazdığın kur, belge adı, bitiş tarihi ve tema tercihi yalnızca kendi cihazında saklanır.</p><p>Hava durumu ve hava kalitesi için konum izni istenir. Konumun yalnızca hava servislerine gönderilir, hiçbir yere kaydedilmez; izin vermezsen Doha gösterilir. Namaz vakitleri Doha koordinatlarıyla hesaplanır.</p><p>Güncel kur (open.er-api.com), altın (currency-api), namaz vakitleri (aladhan.com), hava durumu ve kalitesi (open-meteo.com), şehir adı (bigdatacloud.net), gezi fotoğrafları (wikipedia.org) için internete bağlanılır; bu isteklerle kişisel bilgin gönderilmez. Reklam veya yeni bir veri kullanımı eklenirse bu metin güncellenir.</p></details>
+<details><summary>Kullanım şartları</summary><p>Uygulama bilgi amaçlıdır. Kurlar yaklaşık piyasa kurudur, banka ve döviz bürosu kurları farklı olabilir. Fiyat karşılaştırması alım tavsiyesi değildir.</p><p>Namaz vakitleri hesaplamayla bulunur ve resmi takvimden birkaç dakika sapabilir. Belge bitiş tarihlerini ilgili kurumdan doğrulamak senin sorumluluğundadır.</p><p>Uygulama "olduğu gibi" sunulur, kullanımdan doğan zararlardan sorumluluk kabul edilmez. Hiçbir resmi kurumla bağlantısı yoktur.</p></details>
+<details><summary>Yedekle ve geri yükle</summary><p>Uygulamayı silip yeniden kurmadan önce yedek al ve metni bir yere (örn. WhatsApp'ta kendine) gönder. Kurduktan sonra buraya yapıştırıp geri yükle.</p><button id="bk" type="button">Yedeği kopyala</button><textarea id="bkt" rows="4" style="width:100%;margin-top:10px;border:2px solid var(--line);background:var(--field);color:var(--ink);border-radius:14px;padding:10px;font-size:13px" placeholder="Yedeği buraya yapıştır"></textarea><button id="rs" type="button" style="margin-top:10px">Yedekten geri yükle</button><p id="bkm"></p></details>
+<details><summary>Verilerim</summary><p>Cihazda saklanan kur, belge ve tema ayarlarını siler.</p><button id="wipe" type="button">Tüm verilerimi sil</button></details>
+</div>
+<p class="ver">Katar Rehberi v<span id="ver2"></span> · Geliştirici: Orjinal Adam</p>
+</main>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="p1" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Çevir</button>
+<button role="tab" aria-selected="false" data-t="p2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.2"/></svg>Fiyat</button>
+<button role="tab" aria-selected="false" data-t="p4" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>Vakit</button>
+<button role="tab" aria-selected="false" data-t="p5" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Vize</button>
+<button role="tab" aria-selected="false" data-t="p7" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Daha</button>
+</nav>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},DEF=13.92;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function fmt(n){return n.toLocaleString('tr-TR',{maximumFractionDigits:2})}
+var rate=$('rate'),qar=$('qar'),tl=$('tl');
+var s=get('kc-rate');if(s&&+s>0)rate.value=s;
+function r(){var x=parseFloat(rate.value);return x>0?x:DEF}
+/* tema */
+var root=document.documentElement,th=get('kc-theme');
+function mode(){return(th==='light'||th==='dark'||th==='amoled')?th:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function dark(){return mode()!=='light'}
+function applyTheme(){var m=mode();root.setAttribute('data-theme',m);$('theme').textContent=m==='light'?'☾':'☀';var st=$('s-theme');if(st)st.value=th||'auto'}
+$('theme').onclick=function(){th=mode()==='light'?'dark':'light';put('kc-theme',th);applyTheme()};
+$('s-theme').onchange=function(){th=this.value==='auto'?null:this.value;if(th)put('kc-theme',th);else{try{localStorage.removeItem('kc-theme')}catch(e){}}applyTheme()};
+applyTheme();
+/* çevirici */
+[100,500,1000,5000].forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=fmt(n);b.onclick=function(){qar.value=n;qar.dispatchEvent(new Event('input'))};$('chips').appendChild(b)});
+qar.addEventListener('input',function(){var a=parseFloat(qar.value);tl.value=a>=0?+(a*r()).toFixed(2):''});
+tl.addEventListener('input',function(){var b=parseFloat(tl.value);qar.value=b>=0?+(b/r()).toFixed(2):''});
+/* karşılaştırma */
+function verdict(a,b,pre,res,big,sub,unit){
+var x=parseFloat($(a).value),y=parseFloat($(b).value);
+if(!(x>0&&y>0)){$(res).hidden=true;return}
+var q=x*r(),d=q-y,p=Math.abs(d)/y*100;$(res).hidden=false;
+var B=$(big);
+if(p<2){B.className='';B.textContent='Fark yok';$(sub).textContent='Katar '+fmt(q)+' TL, Türkiye '+fmt(y)+' TL.'}
+else if(d>0){B.className='good';B.textContent='Türkiye %'+fmt(p)+' ucuz';$(sub).textContent=fmt(d)+' TL fark. Katar fiyatı '+fmt(q)+' TL.'}
+else{B.className='bad';B.textContent='Katar %'+fmt(p)+' ucuz';$(sub).textContent=fmt(-d)+' TL fark. Katar fiyatı '+fmt(q)+' TL.'}}
+function cmp(){verdict('pq','pt',0,'cres','cbig','csub');mcalc()}
+['pq','pt','sm','f1','k1','f2','k2'].forEach(function(i){$(i).addEventListener('input',cmp)});
+/* namaz */
+var LAT=25.2854,LNG=51.531,TZ=3,D2R=Math.PI/180;
+function sn(x){return Math.sin(x*D2R)}function cs(x){return Math.cos(x*D2R)}
+function fx(h){return ((h%24)+24)%24}
+function times(y,m,d){
+var D=Date.UTC(y,m,d,12)/864e5+2440587.5-2451545,g=(357.529+0.98560028*D)%360,q=(280.459+0.98564736*D)%360,
+L=q+1.915*sn(g)+0.02*sn(2*g),e=23.439-3.6e-7*D,
+ra=Math.atan2(cs(e)*sn(L),cs(L))/D2R/15,eq=q/15-fx(ra),dec=Math.asin(sn(e)*sn(L))/D2R,
+noon=12+TZ-LNG/15-eq;
+function ang(a){var c=(-sn(a)-sn(dec)*sn(LAT))/(cs(dec)*cs(LAT));return Math.acos(Math.max(-1,Math.min(1,c)))/D2R/15}
+var asr=-Math.atan(1/(1+Math.tan(Math.abs(LAT-dec)*D2R)))/D2R,sunset=noon+ang(0.833);
+return [['İmsak',noon-ang(18)],['Güneş',noon-ang(0.833)],['Öğle',noon+0.0167],['İkindi',noon+ang(asr)],['Akşam',sunset],['Yatsı',sunset+1.5]]}
+var VERSION='1.9.4',MAIL='yazaryasinn@gmail.com',S={hrs:1,on:1,rem:5,h12:0,doc:1,ez:0,snd:''},pc={},tmr,lastI=-2;
+try{Object.assign(S,JSON.parse(get('kc-set')||'{}'));pc=JSON.parse(get('kc-pt')||'{}')}catch(e){}
+$('ver').textContent=$('ver2').textContent=VERSION;var gold=null,qev=null;try{gold=JSON.parse(get('kc-gold'))}catch(e){}
+function sv(){put('kc-set',JSON.stringify(S))}
+function hm(h){var m=Math.round(h*60),H=Math.floor(m/60)%24,M=('0'+m%60).slice(-2);
+if(S.h12)return (H%12||12)+':'+M+(H<12?' ÖÖ':' ÖS');return ('0'+H).slice(-2)+':'+M}
+function p2(n){return ('0'+n).slice(-2)}
+var PN=[['İmsak','Fajr'],['Güneş','Sunrise'],['Öğle','Dhuhr'],['İkindi','Asr'],['Akşam','Maghrib'],['Yatsı','Isha']];
+function dnow(o){return new Date(Date.now()+TZ*36e5+(o||0)*864e5)}
+function iso(o){return dnow(o).toISOString().slice(0,10)}
+function dayT(o){var c=pc[iso(o)];if(c)return c;var n=dnow(o);return times(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())}
+function prayer(){
+var n=dnow(),t=dayT(0),now=n.getUTCHours()+n.getUTCMinutes()/60+n.getUTCSeconds()/3600,idx=-1;
+for(var i=0;i<t.length;i++){if(t[i][1]>now){idx=i;break}}
+var nx=idx<0?[t[0][0],dayT(1)[0][1]+24]:t[idx],sec=Math.max(0,Math.round((nx[1]-now)*3600));
+$('nname').textContent=nx[0]+' vaktine kalan';$('ntime').textContent=p2(Math.floor(sec/3600))+':'+p2(Math.floor(sec/60)%60)+':'+p2(sec%60);
+$('nleft').textContent=nx[0]+' · '+hm(nx[1]);
+var u=$('tlist');u.textContent='';
+t.forEach(function(x,i){var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');a.textContent=x[0];b.textContent=hm(x[1]);li.appendChild(a);li.appendChild(b);if(i===(idx<0?0:idx))li.className='next';u.appendChild(li)});
+if(idx!==lastI){lastI=idx;notif()}}
+/* canlı veri */
+function getJ(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function upd(){
+$('s-last').textContent='Güncelleniyor…';var ok=0;
+var A=[0,1].map(function(o){var d=iso(o).split('-').reverse().join('-');
+return getJ('https://api.aladhan.com/v1/timings/'+d+'?latitude='+LAT+'&longitude='+LNG+'&method=10').then(function(j){
+pc[iso(o)]=PN.map(function(p){var q=j.data.timings[p[1]].slice(0,5).split(':');return [p[0],+q[0]+q[1]/60]});ok++}).catch(function(){})});
+var gr=0;var B=getJ('https://open.er-api.com/v6/latest/QAR').then(function(j){return j.rates.TRY}).catch(function(){
+return getJ('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/qar.json').then(function(j){return j.qar.try})}).then(function(x){
+if(x>0){rate.value=(+x).toFixed(2);put('kc-rate',rate.value);if(qar.value)qar.dispatchEvent(new Event('input'));cmp();put('kc-rt',Date.now());gr=1;ok++}}).catch(function(){});
+var G=getJ('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json').then(function(j){if(j.xau.qar>0){gold={q:j.xau.qar,t:j.xau.try,d:Date.now()};put('kc-gold',JSON.stringify(gold))}}).catch(function(){});
+Promise.all(A.concat(B,G)).then(function(){
+var k={};k[iso(0)]=pc[iso(0)];k[iso(1)]=pc[iso(1)];Object.keys(k).forEach(function(z){if(!k[z])delete k[z]});pc=k;put('kc-pt',JSON.stringify(pc));
+if(gr)hrec(iso(0),+rate.value,gold?gold.t/31.1035:null);bfill();if(ok)put('kc-last',Date.now());info();lastI=-2;prayer()})}
+function info(){var l=+get('kc-last'),t=l?new Date(l).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Henüz yok';
+$('s-last').textContent=t;$('rsrc').textContent=l?'Canlı kur · '+t.split(' ').pop():'Çevrimdışı kur';
+$('psrc').textContent=pc[iso(0)]?'Doha · Aladhan (Katar yöntemi) · '+t:'Doha · çevrimdışı hesap, birkaç dk sapabilir'}
+function sched(){clearInterval(tmr);tmr=setInterval(upd,S.hrs*36e5)}
+function stale(){return Date.now()-(+get('kc-last')||0)>S.hrs*36e5}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&stale())upd();lastI=-2});
+/* bildirim */
+var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications,FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.VakitServisi;
+function notif(){if(!LN&&!FS)return;(async function(){try{
+var p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(function(x){return{id:x.id}})});
+await LN.removeAllDeliveredNotifications();
+if(FS&&!S.on)try{await FS.stop()}catch(e){}
+if(!S.on&&S.rem<0&&!S.doc)return;
+var pm=await LN.checkPermissions();if(pm.display!=='granted')pm=await LN.requestPermissions();if(pm.display!=='granted')return;
+await LN.createChannel({id:'vakit',name:'Namaz vakitleri',importance:2});await LN.createChannel({id:'hatirlat',name:'Vakit hatırlatıcı',importance:4,vibration:true});await LN.createChannel({id:'belge',name:'Belge hatırlatma',importance:4});await LN.createChannel({id:'hatirlat_sesli',name:'Vakit hatırlatıcı (bildirim sesi)',importance:4,sound:'bildirim.wav',vibration:true});await LN.createChannel({id:'ezan',name:'Ezan',importance:4,sound:'ezan.mp3',vibration:true});
+if(FS&&S.on){var it=[];[0,1].forEach(function(o){var d=dnow(o),T=dayT(o),b=T.map(function(x){return x[0]+' '+hm(x[1])}).join(' • ');
+T.forEach(function(x){it.push({n:x[0],l:x[0]+' '+hm(x[1]),b:b,t:Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+Math.round(x[1]*60)*6e4-TZ*36e5})})});
+try{await FS.start({items:it})}catch(e){}}
+if(!LN)return;
+var N=[],t=dayT(0),n=dnow(),now=n.getUTCHours()+n.getUTCMinutes()/60,nx=t.find(function(x){return x[1]>now})||dayT(1)[0];
+if(S.on&&!FS)N.push({id:100,channelId:'vakit',title:'Sıradaki: '+nx[0]+' '+hm(nx[1]),body:t.map(function(x){return x[0]+' '+hm(x[1])}).join(' • '),ongoing:true,autoCancel:false});
+if(S.rem>=0)[0,1].forEach(function(o){var d=dnow(o);dayT(o).forEach(function(x,i){if(i===1)return;
+var at=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())+Math.round(x[1]*60)*6e4-TZ*36e5-S.rem*6e4;
+if(at>Date.now())N.push({id:200+o*10+i,channelId:S.snd==='ezan'?'ezan':(S.snd==='def'?'hatirlat':'hatirlat_sesli'),title:x[0]+(S.rem?' vaktine '+S.rem+' dk kaldı':' vakti girdi'),body:'Saat '+hm(x[1]),schedule:{at:new Date(at),allowWhileIdle:true}})})});
+if(S.doc)vload().forEach(function(x,j){var p=x.d.split('-');[30,7,1,0].forEach(function(k,m){var at=Date.UTC(+p[0],+p[1]-1,+p[2],9)-TZ*36e5-k*864e5;if(at>Date.now()&&j<20)N.push({id:300+j*4+m,channelId:'belge',title:x.n+(k?' bitmesine '+k+' gün kaldı':' bugün bitiyor'),body:'Belge süresini kontrol et',schedule:{at:new Date(at),allowWhileIdle:true}})})});
+if(N.length)await LN.schedule({notifications:N})}catch(e){}})()}
+/* ayarlar */
+$('s-hrs').value=S.hrs;$('s-on').checked=!!S.on;$('s-rem').value=S.rem;$('s-12').checked=!!S.h12;
+$('s-hrs').onchange=function(){S.hrs=+this.value;sv();sched()};
+$('s-on').onchange=function(){S.on=this.checked?1:0;sv();notif()};
+$('s-rem').onchange=function(){S.rem=+this.value;sv();notif()};
+$('s-doc').checked=!!S.doc;if(!S.snd)S.snd=S.ez?'ezan':'chime';$('s-snd').value=S.snd;
+$('s-doc').onchange=function(){S.doc=this.checked?1:0;sv();notif()};
+$('s-snd').onchange=function(){S.snd=this.value;sv();notif()};
+$('s-12').onchange=function(){S.h12=this.checked?1:0;sv();prayer();notif()};
+$('s-now').onclick=upd;$('mailto').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Katar Rehberi v'+VERSION+' - Mesaj');
+info();prayer();setInterval(prayer,1000);sched();if(stale())upd();
+/* vize */
+function vload(){try{return JSON.parse(get('kc-visa')||'[]')}catch(e){return[]}}
+function vsave(l){put('kc-visa',JSON.stringify(l))}
+function vrender(){
+var l=vload().sort(function(a,b){return a.d<b.d?-1:1}),u=$('vlist');u.textContent='';
+var t0=new Date();t0.setHours(0,0,0,0);
+l.forEach(function(x,i){
+var days=Math.round((new Date(x.d+'T00:00:00')-t0)/864e5),li=document.createElement('li'),L=document.createElement('div'),n=document.createElement('span'),s=document.createElement('small'),R=document.createElement('div'),del=document.createElement('button');
+n.textContent=x.n;s.textContent=new Date(x.d+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+L.appendChild(n);L.appendChild(s);
+var c=document.createElement('b');c.textContent=days<0?Math.abs(days)+' gün geçti':days===0?'Bugün bitiyor':days+' gün kaldı';
+c.className=days<=30?'bad':days<=90?'':'good';
+del.type='button';del.textContent='Sil';del.onclick=function(){var a=vload();a=a.filter(function(y){return !(y.n===x.n&&y.d===x.d)});vsave(a);vrender();notif()};
+R.style.textAlign='right';R.appendChild(c);R.appendChild(document.createElement('br'));R.appendChild(del);
+li.appendChild(L);li.appendChild(R);u.appendChild(li)})}
+$('vadd').onclick=function(){var n=$('vn').value.trim(),d=$('vd').value;if(!n||!d)return;var l=vload();l.push({n:n,d:d});vsave(l);$('vn').value='';$('vd').value='';vrender();notif()};
+vrender();
+/* kur + sekmeler */
+rate.addEventListener('input',function(){put('kc-rate',rate.value);if(qar.value)qar.dispatchEvent(new Event('input'));cmp()});
+/* para gönderme */
+function mcalc(){var a=parseFloat($('sm').value);if(!(a>0)){$('mres').hidden=true;return}
+function one(f,k){f=parseFloat(f)||0;k=parseFloat(k)||r();return Math.max(0,a-f)*k}
+var x=one($('f1').value,$('k1').value),y=one($('f2').value,$('k2').value),m=a*r(),d=x-y,B=$('mbig');$('mres').hidden=false;B.className='good';
+B.textContent=Math.abs(d)<0.5?'İkisi aynı':(d>0?'1. yol ':'2. yol ')+fmt(Math.abs(d))+' TL fazla verir';
+$('msub').textContent='1. yol: '+fmt(x)+' TL (piyasaya göre %'+fmt((1-x/m)*100)+' kayıp) · 2. yol: '+fmt(y)+' TL (%'+fmt((1-y/m)*100)+' kayıp)'}
+/* altın */
+function grender(){var u=$('glist');u.textContent='';
+if(!gold){var e=document.createElement('li');e.textContent='Altın verisi yok, internete bağlanıp Ayarlar > Şimdi güncelle.';u.appendChild(e);return}
+[['Gram altın (24 ayar)',1,1],['Çeyrek altın',1.75,.916],['Yarım altın',3.5,.916],['Tam altın (ziynet)',7,.916],['Ata çeyrek',1.8,.917],['Ata yarım',3.6,.917],['Ata (Cumhuriyet) tam',7.2,.917],['22 ayar bilezik, gram',1,.9167],['18 ayar, gram',1,.75],['14 ayar, gram',1,.585]].forEach(function(a){var li=document.createElement('li'),l=document.createElement('span'),v=document.createElement('span');l.textContent=a[0];v.textContent=fmt(gold.q/31.1035*a[1]*a[2])+' QAR · '+fmt(gold.t/31.1035*a[1]*a[2])+' TL';li.appendChild(l);li.appendChild(v);u.appendChild(li)});
+$('gsrc').textContent='Ons fiyatından hesaplanan gram · '+new Date(gold.d).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+/* kıble */
+var QB=(function(){var a=LAT*D2R,b=21.4225*D2R,dl=(39.8262-LNG)*D2R,y=Math.sin(dl)*Math.cos(b),x=Math.cos(a)*Math.sin(b)-Math.sin(a)*Math.cos(b)*Math.cos(dl);return (Math.atan2(y,x)/D2R+360)%360})();
+$('qinfo').textContent="Doha'dan Kâbe yönü: "+Math.round(QB)+'° (kuzeyden saat yönünde)';
+function ori(e){var h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha)%360:null);if(h==null)return;
+var d=(QB-h+360)%360,ok=d<6||d>354;$('needle').style.transform='rotate('+d+'deg)';$('qdeg').textContent=ok?'Kıble yönündesin ✓':Math.round(d>180?d-360:d)+'°';$('comp').className='comp'+(ok?' ok':'')}
+function qstop(){if(qev)window.removeEventListener(qev,ori,true);qev=null;$('qstart').textContent='Pusulayı başlat'}
+$('qstart').onclick=function(){if(qev){qstop();return}
+var ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation',go=function(){qev=ev;window.addEventListener(ev,ori,true);$('qstart').textContent='Durdur'};
+if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(function(x){if(x==='granted')go()});else go()};
+/* rehber / hicri */
+function hp(dt){var o={};try{new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(dt).forEach(function(p){o[p.type]=+p.value})}catch(e){}return o}
+function hrender(){var t=new Date(),u=$('hlist');u.textContent='';
+try{$('hdate').textContent=new Intl.DateTimeFormat('tr-TR-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(t)}catch(e){}
+[['Ramazan başlangıcı',9,1],['Ramazan Bayramı',10,1],['Kurban Bayramı',12,10]].forEach(function(a){var n=null;
+for(var i=0;i<400&&n===null;i++){var x=hp(new Date(t.getTime()+i*864e5));if(x.month===a[1]&&x.day===a[2])n=i}
+if(n===null)return;var li=document.createElement('li'),l=document.createElement('span'),v=document.createElement('b');l.textContent=a[0];v.textContent=n?n+' gün kaldı':'Bugün';li.appendChild(l);li.appendChild(v);u.appendChild(li)})}
+/* geçmiş + grafik */
+var hist=[],gm='k',gr=30,ic={};try{hist=JSON.parse(get('kc-hist')||'[]');ic=JSON.parse(get('kc-imsak')||'{}')}catch(e){}
+function hrec(d,k,g){hist=hist.filter(function(x){return x.d!==d});hist.push({d:d,k:k,g:g});hist.sort(function(a,b){return a.d<b.d?-1:1});hist=hist.slice(-200);put('kc-hist',JSON.stringify(hist))}
+function bfill(){if(+get('kc-bf')>Date.now()-864e5)return;put('kc-bf',Date.now());
+var days=[],k;for(k=1;k<=14;k++)days.push(k);for(k=17;k<=90;k+=3)days.push(k);
+var have={};hist.forEach(function(x){have[x.d]=1});
+var todo=days.filter(function(q){return !have[iso(-q)]});
+(function nx(){var b=todo.splice(0,6);if(!b.length)return;
+Promise.all(b.map(function(q){var d=iso(-q),u='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+d+'/v1/currencies/';
+return Promise.all([getJ(u+'qar.json'),getJ(u+'xau.json')]).then(function(r){hrec(d,r[0].qar.try,r[1].xau.try/31.1035)}).catch(function(){})})).then(nx)})()}
+function grafik(){var key=gm,lim=iso(-gr),pts=hist.filter(function(x){return x[key]>0&&x.d>=lim}),box=$('chart');
+if(pts.length<2){box.textContent='Grafik için en az 2 günlük veri gerekir. İnternetle güncelleyince dolacak.';$('gsum').textContent='';return}
+var v=pts.map(function(x){return x[key]}),mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),pd=(mx-mn)*.15||mx*.01,lo=mn-pd,hi=mx+pd,W=340,H=170,
+X=function(i){return 12+i*(W-24)/(pts.length-1)},Y=function(x){return 10+(hi-x)/(hi-lo)*(H-34)};
+var d=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p[key]).toFixed(1)}).join(''),n=pts.length-1;
+box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Fiyat grafiği"><defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs><path d="'+d+'L'+X(n)+' '+(H-22)+'L12 '+(H-22)+'Z" fill="url(#ag)"/><path class="ln" d="'+d+'"/><circle class="dot" cx="'+X(n)+'" cy="'+Y(v[n]).toFixed(1)+'" r="5"/><text class="tx" x="12" y="'+(H-5)+'">'+pts[0].d.slice(5)+'</text><text class="tx" x="'+(W-12)+'" y="'+(H-5)+'" text-anchor="end">'+pts[n].d.slice(5)+'</text></svg>';
+$('gsum').textContent='Son '+fmt(v[n])+' TL · en düşük '+fmt(mn)+' · en yüksek '+fmt(mx)+' · değişim %'+fmt((v[n]/v[0]-1)*100)}
+document.querySelectorAll('#grchips button').forEach(function(b){b.onclick=function(){gr=+b.dataset.r;document.querySelectorAll('#grchips button').forEach(function(x){x.className=x===b?'on':''});grafik()}});
+document.querySelectorAll('#gchips button').forEach(function(b){b.onclick=function(){gm=b.dataset.k;document.querySelectorAll('#gchips button').forEach(function(x){x.className=x===b?'on':''});grafik()}});
+/* imsakiye */
+function imsak(nf){var t=new Date(),st=null,x=hp(t),i,u=$('ilist'),need={};
+if(x.month===9)st=-(x.day-1);else for(i=0;i<400;i++){if(hp(new Date(t.getTime()+i*864e5)).month===9){st=i;break}}
+u.textContent='';if(st===null)return;
+for(i=0;i<30;i++){var o=st+i;if(i>27&&hp(new Date(t.getTime()+o*864e5)).month!==9)break;
+var d=dnow(o),k=d.toISOString().slice(0,10),T=ic[k];if(!T){var q=times(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());T=[q[0][1],q[4][1]];need[k.slice(0,7)]=1}
+var li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+a.textContent=(i+1)+'. gün · '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'});b.textContent=hm(T[0])+' · '+hm(T[1]);li.appendChild(a);li.appendChild(b);if(o===0)li.className='next';u.appendChild(li)}
+$('isrc').textContent=Object.keys(need).length?'İmsak · İftar (çevrimdışı hesap, birkaç dk sapabilir)':'İmsak · İftar (Aladhan, Katar yöntemi)';
+if(!nf)Object.keys(need).forEach(function(m){var a=m.split('-');getJ('https://api.aladhan.com/v1/calendar/'+a[0]+'/'+(+a[1])+'?latitude='+LAT+'&longitude='+LNG+'&method=10').then(function(j){
+j.data.forEach(function(e){var g=e.date.gregorian.date.split('-'),f=function(z){var q=z.slice(0,5).split(':');return +q[0]+q[1]/60};ic[g[2]+'-'+g[1]+'-'+g[0]]=[f(e.timings.Fajr),f(e.timings.Maghrib)]});
+put('kc-imsak',JSON.stringify(ic));imsak(true)}).catch(function(){})})}
+/* gezilecek yerler */
+var GZ=[['İslam Sanatları Müzesi','🏛️','k','Corniche kıyısında I. M. Pei tasarımı bina. Üç kıtadan İslam sanatı koleksiyonu ve Doha silüeti manzarası.','Museum of Islamic Art Doha'],
+['Souq Waqif','🧺','s','Geleneksel çarşı: baharat, el sanatları, kafeler ve restoranlar. Akşamları çok daha canlı.','Souq Waqif Doha'],
+['Katar Ulusal Müzesi','🏜️','k','Çöl gülü kristallerinden esinlenen Jean Nouvel yapısı. Ülkenin tarihini ve yaşamını anlatır.','National Museum of Qatar'],
+['Corniche','🌊','s','Körfez boyunca uzanan yürüyüş yolu. Dhow tekneleri ve şehir manzarası, gün batımında güzel.','Doha Corniche'],
+['Katara Kültür Köyü','🎭','k','Amfi tiyatro, galeriler, plaj ve Katara Camii bir arada.','Katara Cultural Village'],
+['The Pearl-Qatar','⛵','s','Yapay ada. Marina, kafeler ve Venedik esintili Qanat Quartier.','The Pearl Qatar'],
+['Msheireb Downtown Doha','🏙️','s','Eski şehir dokusuyla yeniden kurulan merkez. Yaya sokakları ve Msheireb müzeleri.','Msheireb Downtown Doha'],
+['Aspire Park','🌳','s','Şehir içinde geniş park, göl ve yürüyüş ile koşu yolları. Aile için ideal.','Aspire Park Doha'],
+['Katar Ulusal Kütüphanesi','📚','k','Education City’de Rem Koolhaas tasarımı dev kütüphane. Ziyaretçilere açık.','Qatar National Library'],
+['Devlet Ulu Camii','🕌','k','Katar’ın en büyük camisi (İmam Muhammed bin Abdülvehhab). Namaz dışında ziyaret edilebilir, uygun giyin.','Imam Muhammad ibn Abd al-Wahhab Mosque Doha'],
+['Al Bayt Stadyumu','🏟️','s','2022 Dünya Kupası’ndan Bedevi çadırı biçimli stadyum, Al Khor’da.','Al Bayt Stadium Al Khor'],
+['Zubara (Al Zubarah)','🏰','k','UNESCO Dünya Mirası arkeolojik alan ve kale. Kuzeybatıda, Doha’dan yaklaşık 1,5 saat.','Al Zubarah Fort'],
+['Zekreet ve Richard Serra','🪨','d','Çölde dört dev çelik levha, kayalıklar ve eski film köyü. Gün batımında etkileyici.','Richard Serra East-West West-East Qatar'],
+['İç Deniz (Khor Al Adaid)','🐪','d','Güneyde çöl ile denizin buluştuğu yer. Kum tepeleri ve safari. 4x4 ve rehberli tur şart.','Khor Al Adaid Inland Sea Qatar'],
+['Al Thakira Mangrovları','🛶','d','Mangrov ormanında kano ve kayak. Sakin ve kuş gözlemi için güzel.','Al Thakira Mangroves Qatar'],
+['Fuwairit Plajı','🐢','d','Kuzeyde sakin plaj. Bahar ve yaz aylarında deniz kaplumbağası yuvalar, yuvalara dokunma.','Fuwairit Beach Qatar'],
+['Banana Adası','🏝️','d','Doha açıklarında resort adası, tekneyle ulaşılır. Rezervasyon gerekir.','Banana Island Resort Doha'],
+['Al Wakrah','⚓','s','Güneyde eski çarşısı, plajı ve deniz kenarı restoranlarıyla sakin kıyı kenti.','Al Wakrah Souq']],zf='';
+var WHY={"İslam Sanatları Müzesi": "Dünyanın en kapsamlı İslam sanatı koleksiyonlarından birini barındırır ve Doha’nın simge yapılarından biridir.", "Souq Waqif": "Katar’ın geleneksel yaşamını, el sanatlarını ve çarşı kültürünü canlı tutan tarihi çarşıdır.", "Katar Ulusal Müzesi": "Ülkenin çöl, deniz ve inci geçmişinden bugüne hikâyesini tek yerde anlatır.", "Corniche": "Doha’nın silüetini görmenin ve yürümenin en iyi yoludur, şehrin buluşma noktasıdır.", "Katara Kültür Köyü": "Katar’ın kültür ve sanat merkezidir. Festival ve etkinliklere ev sahipliği yapar.", "The Pearl-Qatar": "Modern Katar yaşamını ve deniz kenarı yaşam tarzını gösteren yapay adadır.", "Msheireb Downtown Doha": "Eski Doha dokusunu modern ve sürdürülebilir şehir planıyla birleştiren merkezdir.", "Aspire Park": "Şehrin büyük yeşil alanlarından biridir. Aile ve spor için nefes alma noktasıdır.", "Katar Ulusal Kütüphanesi": "Mimarisiyle ve okuma salonuyla Katar’ın bilgiye verdiği önemi gösterir.", "Devlet Ulu Camii": "Katar’ın en büyük camisidir, ülkenin dini ve mimari mirasını yansıtır.", "Al Bayt Stadyumu": "2022 Dünya Kupası’nın açılış maçına ev sahipliği yaptı. Bedevi çadırından esinlenmiştir.", "Zubara (Al Zubarah)": "UNESCO Dünya Mirası listesindedir. Eski inci ve ticaret kentinin kalıntılarını gösterir.", "Zekreet ve Richard Serra": "Katar’ın çöl manzarasını ve çağdaş sanatı birlikte görebileceğin yerdir.", "İç Deniz (Khor Al Adaid)": "Kum tepelerinin denize indiği, Katar’ın en özel doğal alanlarından biridir.", "Al Thakira Mangrovları": "Çölde nadir görülen mangrov ekosistemi ve kuş gözlemi için önemlidir.", "Fuwairit Plajı": "Deniz kaplumbağalarının yuvalandığı sakin bir plajdır, doğa koruma açısından önemlidir.", "Banana Adası": "Doha’nın hemen açığında kısa bir tatil kaçışı sunan resort adasıdır.", "Al Wakrah": "Doha’dan farklı, balıkçı ve inci kasabası havasını koruyan sakin bir kıyı kentidir."};
+var WT={"İslam Sanatları Müzesi": ["Museum of Islamic Art, Doha"], "Souq Waqif": ["Souq Waqif"], "Katar Ulusal Müzesi": ["National Museum of Qatar"], "Corniche": ["Doha Corniche", "Corniche, Doha"], "Katara Kültür Köyü": ["Katara – the Cultural Village", "Katara Cultural Village", "Katara"], "The Pearl-Qatar": ["The Pearl-Qatar", "The Pearl, Qatar"], "Msheireb Downtown Doha": ["Msheireb Downtown Doha", "Msheireb Properties"], "Aspire Park": ["Aspire Park", "Aspire Zone"], "Katar Ulusal Kütüphanesi": ["Qatar National Library"], "Devlet Ulu Camii": ["Imam Muhammad ibn Abd al-Wahhab Mosque"], "Al Bayt Stadyumu": ["Al Bayt Stadium"], "Zubara (Al Zubarah)": ["Al Zubarah"], "Zekreet ve Richard Serra": ["Zekreet", "East-West/West-East"], "İç Deniz (Khor Al Adaid)": ["Khor Al Adaid", "Khor Al Udeid"], "Al Thakira Mangrovları": ["Al Thakhira", "Al Thakira"], "Fuwairit Plajı": ["Fuwayrit", "Fuwairit Beach"], "Banana Adası": ["Banana Island Resort Doha", "Banana Island (Qatar)"], "Al Wakrah": ["Al Wakrah", "Al Wakra"]};
+var IMG={};try{IMG=JSON.parse(localStorage.getItem('kc-img')||'{}')}catch(e){}
+function zphoto(name,box,cap){var ts=WT[name]||[];
+function show(u,t,l){var im=new Image();im.className='zb';im.alt=name;im.onload=function(){box.textContent='';box.appendChild(im);cap.textContent='';var a=document.createElement('a');a.href=l||'https://wikipedia.org';a.target='_blank';a.rel='noopener';a.textContent='Fotoğraf: Vikipedi';cap.appendChild(a)};im.onerror=function(){if(t&&im.src!==t){im.src=t}};im.src=u}
+if(IMG[name]){show(IMG[name].u,IMG[name].t,IMG[name].l);return}
+(function nx(i){if(i>=ts.length)return;
+fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(ts[i].replace(/ /g,'_'))).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+var t=j.thumbnail&&j.thumbnail.source;if(!t||j.type==='disambiguation')throw 0;
+var u=t.replace(/\/\d+px-/,'/640px-'),l=j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page;
+IMG[name]={u:u,t:t,l:l};try{localStorage.setItem('kc-img',JSON.stringify(IMG))}catch(e){}show(u,t,l)}).catch(function(){nx(i+1)})})(0)}
+function zban(g){var c=g[2],a={k:['#f6d8a0','#d98c3f'],d:['#9bdcc4','#2f8f83'],s:['#a9c6f5','#5b6bd6']}[c],
+sc={k:'<path d="M0 78Q40 52 80 76T160 70T200 76V90H0Z" fill="#c4742a" opacity=".55"/><path d="M0 84Q50 62 100 82T200 76V90H0Z" fill="#a8581c" opacity=".7"/>',
+d:'<path d="M0 74q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0V90H0Z" fill="#1d6f7a" opacity=".6"/><path d="M0 82q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0V90H0Z" fill="#0f4f5c" opacity=".7"/>',
+s:'<path d="M0 90V62h14V44h12V62h10V36h14V62h12V50h12V62h14V40h12V62h16V90Z" fill="#2c3a8c" opacity=".55"/>'}[c];
+return '<svg viewBox="0 0 200 90" preserveAspectRatio="xMidYMid slice" class="zb" aria-hidden="true"><defs><linearGradient id="zg'+c+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a[0]+'"/><stop offset="1" stop-color="'+a[1]+'"/></linearGradient></defs><rect width="200" height="90" fill="url(#zg'+c+')"/><circle cx="160" cy="26" r="13" fill="#fff6c9" opacity=".9"/>'+sc+'<text x="100" y="60" text-anchor="middle" font-size="40">'+g[1]+'</text></svg>'}
+function gezi(){var u=$('zlist');u.textContent='';GZ.forEach(function(g){if(zf&&g[2]!==zf)return;
+var c=document.createElement('div'),bn=document.createElement('div'),cap=document.createElement('p'),h=document.createElement('h3'),t=document.createElement('span'),p=document.createElement('p'),w=document.createElement('p'),wb=document.createElement('b'),a=document.createElement('a');
+c.className='gz';bn.innerHTML=zban(g);h.textContent=g[0];t.className='tag';t.textContent={k:'Kültür ve tarih',d:'Doğa',s:'Şehir'}[g[2]];p.textContent=g[3];
+w.className='why';wb.textContent='Neden önemli: ';w.appendChild(wb);w.appendChild(document.createTextNode(WHY[g[0]]||''));
+a.className='btn';a.target='_blank';a.rel='noopener';a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g[4]);a.textContent='Haritada aç';
+cap.className='zc';c.appendChild(bn);c.appendChild(cap);c.appendChild(h);c.appendChild(t);c.appendChild(p);c.appendChild(w);c.appendChild(a);u.appendChild(c);zphoto(g[0],bn,cap)})}
+document.querySelectorAll('#zchips button').forEach(function(b){b.onclick=function(){zf=b.dataset.k;document.querySelectorAll('#zchips button').forEach(function(x){x.className=x===b?'on':''});gezi()}});
+/* kelimeler */
+var SZ=[
+['a','Yardım edin!','النجدة!','En-necde!','Help!'],
+['a','Kayboldum, nasıl giderim?','أنا ضايع، كيف أوصل إلى ...؟','Ene dâyi\' (kadınsan: dâya\'a). Keyfe evsal ilâ ...?','I am lost. How do I get to ...?'],
+['a','Bana yardım eder misiniz?','ممكن تساعدني؟','Mümkin tüsâidnî?','Can you help me?'],
+['a','Polisi çağırın','اتصل بالشرطة','İttesıl biş-şurta','Call the police'],
+['a','Ambulans çağırın','اتصل بالإسعاف','İttesıl bil-isâf','Call an ambulance'],
+['a','Doktora ihtiyacım var','أحتاج إلى طبيب','Ehtâc ilâ tabîb','I need a doctor'],
+['a','Hastane nerede?','أين المستشفى؟','Eyne el-müstaşfâ?','Where is the hospital?'],
+['a','Yangın!','حريق!','Harîk!','Fire!'],
+['a','Cüzdanım çalındı','سُرقت محفظتي','Surikat mihfazatî','My wallet was stolen'],
+['a','Pasaportumu kaybettim','ضاع جواز سفري','Dâa cevâzü seferî','I lost my passport'],
+['a','İngilizce biliyor musunuz?','هل تتكلم إنجليزي؟','Hel tetekellem inglîzî?','Do you speak English?'],
+['a','Anlamıyorum','ما أفهم','Mâ efhem','I do not understand'],
+['a','Yavaş konuşur musunuz?','تكلم ببطء من فضلك','Tekellem bibut\' min fadlik','Please speak slowly'],
+['g','Merhaba (selam)','السلام عليكم','Es-selâmü aleyküm','Hello (peace be upon you)'],
+['g','Günaydın','صباح الخير','Sabâhül-hayr','Good morning'],
+['g','İyi akşamlar','مساء الخير','Mesâül-hayr','Good evening'],
+['g','İyi geceler','تصبح على خير','Tusbih alâ hayr','Good night'],
+['g','Nasılsın?','كيف حالك؟','Keyfe hâlük?','How are you?'],
+['g','İyiyim, teşekkürler','بخير، شكراً','Bi-hayr, şükran','I am fine, thank you'],
+['g','Teşekkürler','شكراً','Şükran','Thank you'],
+['g','Rica ederim','عفواً','Afven','You are welcome'],
+['g','Lütfen','من فضلك','Min fadlik','Please'],
+['g','Evet / Hayır','نعم / لا','Neam / Lâ','Yes / No'],
+['g','Tamam','تمام','Temâm','OK'],
+['g','Özür dilerim','آسف','Âsif (kadınsan: âsife)','Sorry'],
+['g','Bir bardak çay lütfen','كوب شاي من فضلك','Kûb şây min fadlik','A cup of tea, please'],
+['g','Su lütfen','ماء من فضلك','Mâ min fadlik','Water, please'],
+['g','Bir kahve lütfen','قهوة من فضلك','Kahve min fadlik','A coffee, please'],
+['g','Adım ...','اسمي ...','İsmî ...','My name is ...'],
+['g','Ben Türküm','أنا تركي','Ene Turkî (kadınsan: Turkiyye)','I am Turkish'],
+['g','Hoşça kal','مع السلامة','Meas-selâme','Goodbye'],
+['y','Ne kadar?','بكم؟','Bikem?','How much?'],
+['y','Çok pahalı','غالي','Gâlî','Too expensive'],
+['y','İndirim var mı?','هل يوجد خصم؟','Hel yûcedü hasm?','Is there a discount?'],
+['y','Hesap lütfen','الحساب من فضلك','El-hisâb min fadlik','The bill, please'],
+['y','Tuvalet nerede?','أين الحمام؟','Eyne el-hammâm?','Where is the toilet?'],
+['y','Cami nerede?','أين المسجد؟','Eyne el-mescid?','Where is the mosque?'],
+['y','Eczane nerede?','أين الصيدلية؟','Eyne es-saydeliyye?','Where is the pharmacy?'],
+['y','Taksi lazım','أريد تاكسي','Urîd taksî','I need a taxi'],
+['y','Havalimanına gidelim','إلى المطار من فضلك','İlel-metâr min fadlik','To the airport, please'],
+['y','Burada durun','قف هنا','Kıf hünâ','Stop here'],
+['y','Sağ / Sol / Düz','يمين / يسار / مباشرة','Yemîn / Yesâr / Mübâşeratan','Right / Left / Straight']],sf='a';
+function say(t,m){m.textContent='';var TT=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;
+if(TT){TT.isLanguageSupported({lang:'ar-SA'}).then(function(r){if(r&&r.supported===false){m.textContent='Telefonda Arapça ses paketi yok. Ayarlar, Genel yönetim, Dil, Metin okuma bölümünden indir.';return}
+return TT.speak({text:t,lang:'ar-SA',rate:0.9,pitch:1,volume:1,category:'ambient'})}).catch(function(){m.textContent='Ses çalınamadı. Arapça ses paketini kontrol et.'});return}
+try{var q=window.speechSynthesis;if(!q||!window.SpeechSynthesisUtterance){m.textContent='Bu cihazda sesli okuma desteklenmiyor.';return}
+var vs=q.getVoices?q.getVoices():[];if(vs.length&&!vs.some(function(v){return /^ar/i.test(v.lang)})){m.textContent='Telefonda Arapça ses paketi yok. Ayarlar, Genel yönetim, Dil, Metin okuma bölümünden indir.';return}
+q.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.onerror=function(){m.textContent='Ses çalınamadı. Arapça ses paketini kontrol et.'};q.speak(u)}catch(e){m.textContent='Ses çalınamadı.'}}
+function sozluk(){var u=$('szlist');u.textContent='';
+SZ.forEach(function(x){if(x[0]!==sf)return;
+var c=document.createElement('div'),h=document.createElement('div'),t=document.createElement('h3'),a=document.createElement('p'),o=document.createElement('p'),e=document.createElement('p');
+c.className='gz';h.className='szh';t.textContent=x[1];h.appendChild(t);
+var m=document.createElement('p');m.className='sz-en';m.style.color='var(--bad)';var b=document.createElement('button');b.type='button';b.textContent='🔊 Dinle';b.onclick=function(){say(x[2],m)};h.appendChild(b);
+a.className='sz-ar';a.lang='ar';a.dir='rtl';a.textContent=x[2];o.className='sz-ok';o.textContent=x[3];e.className='sz-en';e.textContent=x[4];
+c.appendChild(h);c.appendChild(a);c.appendChild(o);c.appendChild(e);c.appendChild(m);u.appendChild(c)})}
+document.querySelectorAll('#szchips button').forEach(function(b){b.onclick=function(){sf=b.dataset.k;document.querySelectorAll('#szchips button').forEach(function(x){x.className=x===b?'on':''});sozluk()}});
+/* gezinme */
+var PG=['p1','p2','p4','p5','p6','p7','p8','p9','p10','p11','p12','p13','p14','p15','p16','p17'];
+var navN=0;
+function show(id,tab,mode){PG.forEach(function(t){$(t).hidden=t!==id});
+document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x.dataset.t===tab)});
+if(qev&&id!=='p8')qstop();if(id==='p10')grender();if(id==='p11')hrender();if(id==='p12')imsak();if(id==='p13')grafik();if(id==='p14')gezi();if(id==='p15')sozluk();if(id==='p16')isaret();if(id==='p17')metro();window.scrollTo(0,0);
+try{if(mode==='push')history.pushState({p:id,t:tab,n:++navN},'');else if(mode==='rep')history.replaceState({p:id,t:tab,n:navN},'')}catch(e){}}
+window.addEventListener('popstate',function(e){var st=e.state;navN=(st&&st.n)||0;if(st&&st.p)show(st.p,st.t,'pop');else show('p1','p1','pop')});
+try{history.replaceState({p:'p1',t:'p1',n:0},'')}catch(e){}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.t,b.dataset.t,'rep')}});
+$('gear').onclick=function(){show('p6','','push')};
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.dataset.go,b.dataset.go==='p1'?'p1':'p7','push')}});
+document.querySelectorAll('.back').forEach(function(b){b.onclick=function(){if(navN>0){try{history.back();return}catch(e){}}show(b.dataset.go||'p7',(b.dataset.go||'p7')==='p1'?'p1':'p7','rep')}});
+function syncAll(){$('s-all').checked=!!(S.on||S.doc||S.rem>=0)}
+syncAll();
+$('s-all').onchange=function(){var v=this.checked?1:0;if(v){S.on=1;S.doc=1;S.rem=(S.remPrev>=0?S.remPrev:5)}else{if(S.rem>=0)S.remPrev=S.rem;S.on=0;S.doc=0;S.rem=-1}$('s-on').checked=!!S.on;$('s-doc').checked=!!S.doc;$('s-rem').value=S.rem;sv();notif()};
+$('s-on').addEventListener('change',syncAll);$('s-doc').addEventListener('change',syncAll);$('s-rem').addEventListener('change',syncAll);
+setTimeout(function(){var sp=$('splash');if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)},2400);
+$('shareloc').onclick=function(){var m=$('slmsg');m.textContent='Konum alınıyor…';
+if(!navigator.geolocation){m.textContent='Bu cihazda konum kullanılamıyor.';return}
+navigator.geolocation.getCurrentPosition(function(p){var u='https://maps.google.com/?q='+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5);m.textContent='';window.open('https://wa.me/?text='+encodeURIComponent('Konumum: '+u),'_blank')},function(){m.textContent='Konum alınamadı. Konum iznini aç.'},{timeout:10000,enableHighAccuracy:true})};
+$('bk').onclick=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('kc-')===0)o[k]=localStorage.getItem(k)}}catch(e){}
+var t='KATARYEDEK'+JSON.stringify(o);$('bkt').value=t;
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){$('bkm').textContent='Kopyalandı. Şimdi bir yere yapıştırıp sakla.'},function(){$('bkm').textContent='Metni elle kopyala.'})}else{$('bkm').textContent='Metni elle kopyala.'}};
+$('rs').onclick=function(){try{var t=$('bkt').value.trim();if(t.indexOf('KATARYEDEK')!==0)throw 0;var o=JSON.parse(t.slice(10));Object.keys(o).forEach(function(k){if(k.indexOf('kc-')===0)localStorage.setItem(k,o[k])});$('bkm').textContent='Geri yüklendi, yeniden başlıyor…';setTimeout(function(){location.reload()},800)}catch(e){$('bkm').textContent='Yedek metni geçersiz.'}};
+/* indirim */
+function dcalc(){var p=parseFloat($('dp').value),q=parseFloat($('dr').value),o=$('dres');
+if(!(p>0)||!(q>=0)||q>100){o.hidden=true;return}
+var n=p*(1-q/100);o.hidden=false;$('dbig').textContent='Yeni fiyat: '+fmt(n);$('dsub').textContent='Tasarruf '+fmt(p-n)+' · %'+fmt(q)+' indirim · riyal ise yaklaşık '+fmt(n*r())+' TL'}
+function dcalc2(){var a=parseFloat($('do').value),b=parseFloat($('dn').value),o=$('dres2');
+if(!(a>0)||!(b>=0)){o.hidden=true;return}
+var d=(1-b/a)*100;o.hidden=false;$('dbig2').textContent=d>=0?'%'+fmt(d)+' indirim':'%'+fmt(-d)+' zam';$('dsub2').textContent='Fark '+fmt(Math.abs(a-b))}
+['dp','dr'].forEach(function(i){$(i).addEventListener('input',dcalc)});['do','dn'].forEach(function(i){$(i).addEventListener('input',dcalc2)});
+/* trafik isaretleri */
+var SG=[
+['Dur','Kırmızı sekizgen. Yazısı Arapça (قف, "kıf") ve İngilizce. Tam dur, yola girmeden önce bekle.','<polygon points="19,4 45,4 60,19 60,45 45,60 19,60 4,45 4,19" fill="#d32f2f" stroke="#fff" stroke-width="2.5"/><text x="32" y="33" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Arial,sans-serif">STOP</text><text x="32" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Arial,sans-serif">قف</text>'],
+['Yol ver','Ters üçgen. Ana yoldaki araçlara öncelik ver.','<polygon points="32,58 5,11 59,11" fill="#fff" stroke="#d32f2f" stroke-width="7" stroke-linejoin="round"/>'],
+['Hız sınırı','Üzerindeki sayı izin verilen en yüksek hızdır (km/s).','<circle cx="32" cy="32" r="27" fill="#fff" stroke="#d32f2f" stroke-width="6"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#111" font-family="Arial,sans-serif">80</text>'],
+['Girilmez','Bu yoldan o yönde girmek yasak.','<circle cx="32" cy="32" r="28" fill="#d32f2f"/><rect x="14" y="26" width="36" height="12" rx="2" fill="#fff"/>'],
+['Park yasak','Burada araç park edilemez, kısa duraklama olabilir.','<circle cx="32" cy="32" r="27" fill="#1565c0" stroke="#d32f2f" stroke-width="5"/><line x1="14" y1="50" x2="50" y2="14" stroke="#d32f2f" stroke-width="6"/>'],
+['Durmak ve park yasak','Hiç durulamaz, yolcu bile indirilmez.','<circle cx="32" cy="32" r="27" fill="#1565c0" stroke="#d32f2f" stroke-width="5"/><line x1="14" y1="50" x2="50" y2="14" stroke="#d32f2f" stroke-width="5"/><line x1="14" y1="14" x2="50" y2="50" stroke="#d32f2f" stroke-width="5"/>'],
+['Tek yön','Yol yalnızca oku gösterdiği yöne açık.','<rect x="4" y="4" width="56" height="56" rx="6" fill="#1565c0"/><path d="M14 32H44M34 20l12 12-12 12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'],
+['Yaya geçidi','Yayalar geçebilir, yavaşla ve yol ver.','<rect x="4" y="4" width="56" height="56" rx="6" fill="#1565c0"/><polygon points="32,9 55,51 9,51" fill="#fff"/><circle cx="30.5" cy="21" r="3.2" fill="#111"/><path d="M31 26L33 36M31 28L37.5 33M31.3 28L25.5 32.5M33 36L38.5 44M33 36L27.5 44" stroke="#111" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 46.5H20M23 46.5H27M30 46.5H34M37 46.5H41M44 46.5H48" stroke="#111" stroke-width="3.4" fill="none"/>'],
+['Yaya dikkat','Önde yaya geçişi var. Yavaşla, yaya görürsen dur.','<polygon points="32,6 59,54 5,54" fill="#fff" stroke="#d32f2f" stroke-width="6" stroke-linejoin="round"/><g transform="translate(32 43) scale(.85) translate(-32 -41)"><circle cx="30.5" cy="21" r="3.2" fill="#111"/><path d="M31 26L33 36M31 28L37.5 33M31.3 28L25.5 32.5M33 36L38.5 44M33 36L27.5 44" stroke="#111" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 46.5H20M23 46.5H27M30 46.5H34M37 46.5H41M44 46.5H48" stroke="#111" stroke-width="3.4" fill="none"/></g>'],
+['Dikkat, tehlike','Önde bir tehlike var, dikkatli ol.','<polygon points="32,6 59,54 5,54" fill="#fff" stroke="#d32f2f" stroke-width="6" stroke-linejoin="round"/><rect x="29.5" y="22" width="5" height="17" rx="2" fill="#111"/><circle cx="32" cy="46" r="3" fill="#111"/>'],
+['Trafik ışığı var','Önde ışıklı kavşak var. Kırmızıda mutlaka dur.','<polygon points="32,6 59,54 5,54" fill="#fff" stroke="#d32f2f" stroke-width="6" stroke-linejoin="round"/><rect x="26" y="20" width="12" height="28" rx="3" fill="#222"/><circle cx="32" cy="26" r="3" fill="#e53935"/><circle cx="32" cy="34" r="3" fill="#fdd835"/><circle cx="32" cy="42" r="3" fill="#43a047"/>'],
+['Döner kavşak','Kavşakta döner yönde ilerle, içeridekine öncelik ver.','<circle cx="32" cy="32" r="28" fill="#1565c0"/><path d="M32 16A16 16 0 1 1 18 24" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><polygon points="10,22 26,20 18,34" fill="#fff"/>'],
+['Mecburi yön (sağa)','Yalnızca oku gösterdiği yöne gidebilirsin.','<circle cx="32" cy="32" r="28" fill="#1565c0"/><path d="M18 32H44M34 20l12 12-12 12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'],
+['Park yeri','Burada park etmek serbest.','<rect x="4" y="4" width="56" height="56" rx="6" fill="#1565c0"/><text x="32" y="46" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="Arial,sans-serif">P</text>']];
+function isaret(){var u=$('sglist');if(u.firstChild)return;
+SG.forEach(function(x){var c=document.createElement('div'),r=document.createElement('div'),d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');
+c.className='gz';r.className='sg';r.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true">'+x[2]+'</svg>';h.textContent=x[0];p.textContent=x[1];d.appendChild(h);d.appendChild(p);r.appendChild(d);c.appendChild(r);u.appendChild(c)})}
+/* metro */
+var ML=[['Kırmızı hat (Sahil hattı)','#e53935','Lusail, Legtaifiya, Al Qassar, DECC, QIC West Bay, Corniche, Al Bidda, Msheireb, Al Doha Al Jadeeda, Umm Ghuwailina, Oqba Ibn Nafie, Hamad Havalimanı T1, Economic Zone, Ras Bu Fontas, Al Wakra'],
+['Yeşil hat (Eğitim hattı)','#43a047','Al Mansoura, Msheireb, Al Bidda, The White Palace, Hamad Hospital, Al Messila, Al Rayyan Al Qadeem, Al Shaqab, Qatar National Library, Education City, Al Riffa'],
+['Altın hat (Tarihî hat)','#e0a800','Ras Bu Abboud, National Museum, Souq Waqif, Msheireb, Bin Mahmoud, Al Sadd, Joaan, Al Sudan, Al Waab, Sport City, Al Aziziyah']];
+var MD=[['✈️ Hamad Havalimanı','Kırmızı hat, "Hamad International Airport T1" durağı. Altın veya Yeşil hattan geliyorsan Msheireb\'de Kırmızı hatta aktar.'],
+['🧺 Souq Waqif','Altın hat, Souq Waqif durağı. Msheireb\'den bir durak ötede.'],
+['🏜️ Katar Ulusal Müzesi','Altın hat, National Museum durağı. Souq Waqif\'ten sonraki durak.'],
+['🌊 Corniche ve West Bay','Kırmızı hat, Corniche, DECC veya QIC West Bay durakları. Corniche yürüyüşü ve Al Bidda Parkı için Al Bidda\'da in.'],
+['🏙️ Lusail','Kırmızı hat, kuzey ucundaki Lusail durağı.'],
+['⚓ Al Wakrah','Kırmızı hat, güney ucundaki Al Wakra durağı.'],
+['📚 Education City ve Ulusal Kütüphane','Yeşil hat, "Qatar National Library" ve "Education City" durakları. Msheireb veya Al Bidda\'dan Yeşil hatta bin.'],
+['🛍️ Mall of Qatar','Yeşil hat üzerindedir. Kırmızı veya Altın hattan geliyorsan Msheireb veya Al Bidda\'da Yeşil hatta aktar.'],
+['🏥 Hamad Hastanesi','Yeşil hat, Hamad Hospital durağı.'],
+['🏟️ Sport City ve Aspire','Altın hat, Sport City durağı.']];
+function metro(){var u=$('mtlines');if(!u.firstChild){ML.forEach(function(l){var h=document.createElement('p'),t=document.createElement('p'),d=document.createElement('span');h.className='ln3';d.style.background=l[1];h.appendChild(d);h.appendChild(document.createTextNode(l[0]));t.className='st';t.textContent=l[2];u.appendChild(h);u.appendChild(t)});
+MD.forEach(function(m,i){var b=document.createElement('button');b.type='button';b.textContent=m[0];b.onclick=function(){document.querySelectorAll('#mtchips button').forEach(function(x){x.className=x===b?'on':''});var r=$('mtres');r.textContent='';var h=document.createElement('h3'),p=document.createElement('p');h.textContent=m[0];p.textContent=m[1];r.appendChild(h);r.appendChild(p)};$('mtchips').appendChild(b)})}}
+var armed=false;
+$('wipe').onclick=function(){var w=$('wipe');if(!armed){armed=true;w.textContent='Emin misin? Tekrar dokun';return}
+['kc-rate','kc-theme','kc-visa','kc-set','kc-pt','kc-last','kc-rt','kc-gold','kc-hist','kc-bf','kc-imsak'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+if(LN)try{LN.removeAllDeliveredNotifications()}catch(e){}rate.value=DEF;th=null;applyTheme();vrender();armed=false;w.textContent='Silindi'};
+
+/* hava durumu ve hava kalitesi */
+(function(){
+var K='kc-wx',DEFP={lat:25.2854,lon:51.531,def:1};
+function g(i){return document.getElementById(i)}
+function jg(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function wcode(c,day){
+if(c===0)return day?['Açık','☀️']:['Açık gece','🌙'];
+if(c===1)return day?['Çoğunlukla açık','🌤️']:['Çoğunlukla açık','🌙'];
+if(c===2)return['Parçalı bulutlu','⛅'];if(c===3)return['Kapalı','☁️'];
+if(c===45||c===48)return['Sisli','🌫️'];
+if(c>=51&&c<=57)return['Çiseleme','🌦️'];
+if((c>=61&&c<=67)||(c>=80&&c<=82))return['Yağmurlu','🌧️'];
+if((c>=71&&c<=77)||c===85||c===86)return['Karlı','❄️'];
+if(c>=95)return['Gök gürültülü fırtına','⛈️'];
+return['Hava durumu','🌡️']}
+function aqcat(v){
+if(v<=50)return['İyi','#58cc02','Hava temiz. Dışarıda vakit geçirmek için uygun.'];
+if(v<=100)return['Orta','#e5a800','Çoğu kişi için sorun yok. Çok hassassan (astım, alerji) uzun süre dışarıda kalma.'];
+if(v<=150)return['Hassaslar için sağlıksız','#ff9600','Astım, kalp hastaları, yaşlılar ve çocuklar dışarıda uzun kalmasın. Ağır egzersizi ertele.'];
+if(v<=200)return['Sağlıksız','#ff4b4b','Herkes için sağlıksız. Dışarıda kalmayı azalt, mümkünse maske tak, spor yapma.'];
+if(v<=300)return['Çok sağlıksız','#a568cc','Dışarı çıkma, pencereleri kapat. Hastaysan ya da çocukla birlikteysen içeride kal.'];
+return['Tehlikeli','#8a1538','Tehlikeli seviye. İçeride kal, pencereleri kapat, çıkman şartsa N95 maske tak.']}
+function note(w){var n=[],f=w.apparent_temperature,t=w.temperature_2m,h=w.relative_humidity_2m,r=w.wind_speed_10m,c=w.weather_code;
+if(f>=45)n.push('Aşırı sıcak! Mecbur kalmadıkça dışarı çıkma, bol su iç.');
+else if(f>=38)n.push('Çok sıcak. Öğle saatlerinde güneşte uzun kalma, bol su iç.');
+else if(t<=10)n.push('Hava serin, üstüne bir şey al.');
+if(h>=80&&t>=30)n.push('Nem yüksek, bunaltıcı olabilir.');
+if(r>=40)n.push('Rüzgar kuvvetli, toz kalkabilir.');
+if(c>=95)n.push('Fırtına var, dışarıda dikkatli ol.');
+return n.join(' ')}
+function tm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function render(d){
+g('wxplace').textContent=d.place||'Konumun';
+var w=d.w;
+if(w){var c=wcode(w.weather_code,w.is_day!==0);g('wxico').textContent=c[1];g('wxd').textContent=c[0];
+g('wxt').textContent=Math.round(w.temperature_2m)+'°';g('wxf').textContent=Math.round(w.apparent_temperature)+'°';
+g('wxh').textContent='%'+Math.round(w.relative_humidity_2m);g('wxw').textContent=Math.round(w.wind_speed_10m)+' km/s';g('wxn').textContent=note(w)}
+var a=d.a;
+if(a&&a.us_aqi!=null){var k=aqcat(a.us_aqi),b=g('aqb');
+g('aqv').textContent=Math.round(a.us_aqi);b.textContent=k[0];b.style.background=k[1];g('aq').style.borderBottomColor=k[1];
+var tx=k[2];if(a.pm10>=150)tx+=' Toz yüksek, maske tak.';g('aqt').textContent=tx;
+g('aqx').textContent='PM2.5: '+Math.round(a.pm2_5)+' · PM10: '+Math.round(a.pm10)+' µg/m³ · Güncelleme '+tm(d.t)}
+else{g('aqt').textContent='Hava kalitesi şu an alınamadı.'}}
+function pos(){return new Promise(function(res){
+if(!navigator.geolocation)return res(DEFP);
+try{navigator.geolocation.getCurrentPosition(function(p){res({lat:p.coords.latitude,lon:p.coords.longitude})},function(){res(DEFP)},{timeout:9000,maximumAge:600000})}catch(e){res(DEFP)}})}
+var busy=false;
+function load(){if(busy)return;busy=true;
+pos().then(function(p){
+var q='latitude='+p.lat.toFixed(3)+'&longitude='+p.lon.toFixed(3);
+var W=jg('https://api.open-meteo.com/v1/forecast?'+q+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&timezone=auto').then(function(j){return j.current}).catch(function(){return null});
+var A=jg('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&current=us_aqi,pm10,pm2_5&timezone=auto').then(function(j){return j.current}).catch(function(){return null});
+var P=p.def?Promise.resolve('Doha'):jg('https://api.bigdatacloud.net/data/reverse-geocode-client?'+q+'&localityLanguage=tr').then(function(j){return j.city||j.locality||j.principalSubdivision||'Konumun'}).catch(function(){return 'Konumun'});
+return Promise.all([W,A,P]).then(function(r){
+if(!r[0]&&!r[1]){if(!g('wxt').dataset.ok){g('wxd').textContent='Hava durumu alınamadı';g('aqt').textContent='İnternet bağlantısını kontrol et, ↻ ile tekrar dene.'}return}
+var d={t:Date.now(),place:r[2],w:r[0],a:r[1]};
+try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}
+g('wxt').dataset.ok='1';render(d)})}).catch(function(){}).then(function(){busy=false})}
+try{var c=JSON.parse(localStorage.getItem(K)||'null');if(c&&c.t){g('wxt').dataset.ok='1';render(c)}}catch(e){}
+g('wxref').onclick=load;
+load();setInterval(load,30*60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){var c;try{c=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!c||Date.now()-c.t>15*60000)load()}});
+})();
+})();
+</script>
+</body>
+</html>
