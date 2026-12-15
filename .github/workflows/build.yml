@@ -1,3 +1,4 @@
+# ezan-check-v1
 name: APK Derle
 on: [workflow_dispatch, push]
 jobs:
@@ -34,6 +35,7 @@ jobs:
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Katar Rehberi","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true},"LocalNotifications":{"smallIcon":"ic_stat_vakit","iconColor":"#14738f"}}}' > capacitor.config.json
           npx cap add android
 
+          # Simge (varsa)
           if ls ../assets/*.png >/dev/null 2>&1; then
             mkdir assets && cp ../assets/*.png assets/
             npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
@@ -81,6 +83,7 @@ jobs:
             sed -i 's/#FFFFFF/#0C4256/I' android/app/src/main/res/values/ic_launcher_background.xml || true
           fi
 
+          # Durum cubugu beyaz logo ikonu (yelkenli + hilal + dalga silueti)
           mkdir -p android/app/src/main/res/drawable
           cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -101,35 +104,25 @@ jobs:
           XML
           sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_vakit.xml
 
+          # Native Java (varsa) + servis/receiver sadece Java varsa eklenir
           D=android/app/src/main/java/com/orjinaladam/katarcuzdani
           HAS_NATIVE=0
           if ls ../native/*.java >/dev/null 2>&1; then
             mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
             sed -i 's/R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g; s/android.R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g' $D/*.java || true
           fi
-
-          # Ezan sesi (buyuk/kucuk harf duyarsiz yakala ve hem raw hem www icine koy)
+          # Ezan sesi (buyuk/kucuk harf duyarsiz bulur, yoksa derlemeyi durdurur)
           mkdir -p android/app/src/main/res/raw
-          EZAN_SRC=$(find .. -maxdepth 2 -iname "*ezan*.mp3" | head -1)
-          if [ -n "$EZAN_SRC" ]; then
-            echo "Ezan dosyasi bulundu: $EZAN_SRC"
-            cp "$EZAN_SRC" android/app/src/main/res/raw/ezan.mp3
-            cp "$EZAN_SRC" www/ezan.mp3
+          EZAN_FILE=$(find .. -maxdepth 2 -iname "ezan.mp3" | head -1)
+          if [ -n "$EZAN_FILE" ]; then
+            cp "$EZAN_FILE" android/app/src/main/res/raw/ezan.mp3
+            cp "$EZAN_FILE" www/ezan.mp3
+            echo "OK: Ezan sesi eklendi -> $EZAN_FILE"
           else
-            echo "UYARI: Repoda ezan.mp3 bulunamadi!"
+            echo "HATA: Repoda ezan.mp3 bulunamadi! Lutfen ezan.mp3 dosyasini repoya yukleyin."
+            exit 1
           fi
-
-          # index.html icindeki bildirim kanali ID'sini ve ses dosyasini otomatik guncelle
-          python3 - <<'PY'
-          import re
-          p = "www/index.html"
-          s = open(p, encoding="utf-8").read()
-          s = re.sub(r"(['\"])vakit_ezan[^'\"]*\1", r"\1vakit_ezan_v5\1", s)
-          s = re.sub(r"sound\s*:\s*['\"](?:res://raw/)?ezan(?:\.mp3)?['\"]", "sound: 'ezan.mp3'", s)
-          open(p, "w", encoding="utf-8").write(s)
-          print("index.html bildirim kanali v5 olarak guncellendi")
-          PY
-
+          # Yumusak bildirim sesi uret (raw ve www)
           cat > snd.py <<'PY'
           import wave, struct, math, sys
           R = 22050
