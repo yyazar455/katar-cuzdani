@@ -34,7 +34,6 @@ jobs:
           printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Katar Rehberi","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true},"LocalNotifications":{"smallIcon":"ic_stat_vakit","iconColor":"#14738f"}}}' > capacitor.config.json
           npx cap add android
 
-          # Simge (varsa)
           if ls ../assets/*.png >/dev/null 2>&1; then
             mkdir assets && cp ../assets/*.png assets/
             npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
@@ -63,4 +62,114 @@ jobs:
               return im.resize((S,S),Image.LANCZOS)
           def mask(im,kind):
               S=im.size[0];m=Image.new('L',(S*4,S*4),0);d=ImageDraw.Draw(m)
-              
+              if kind=='round':d.ellipse([0,0,S*4-1,S*4-1],fill=255)
+              else:d.rounded_rectangle([0,0,S*4-1,S*4-1],radius=int(S*4*0.22),fill=255)
+              m=m.resize((S,S),Image.LANCZOS);o=im.convert('RGBA');o.putalpha(m);return o
+          base=sys.argv[1]
+          sizes={'mdpi':(48,108),'hdpi':(72,162),'xhdpi':(96,216),'xxhdpi':(144,324),'xxxhdpi':(192,432)}
+          for n,(l,f) in sizes.items():
+              dd=os.path.join(base,'mipmap-'+n)
+              if not os.path.isdir(dd):os.makedirs(dd)
+              mask(art(l,0.86),'sq').save(os.path.join(dd,'ic_launcher.png'))
+              mask(art(l,0.86),'round').save(os.path.join(dd,'ic_launcher_round.png'))
+              art(f,0.62).convert('RGBA').save(os.path.join(dd,'ic_launcher_foreground.png'))
+          print('ok')
+          PY
+          if [ "$NOASSETS" = "1" ]; then
+            pip install --break-system-packages -q pillow || true
+            python3 icon.py android/app/src/main/res || echo "Simge uretilemedi, varsayilan kullanilacak"
+            sed -i 's/#FFFFFF/#0C4256/I' android/app/src/main/res/values/ic_launcher_background.xml || true
+          fi
+
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp"
+              android:viewportWidth="100" android:viewportHeight="100">
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M72,13 A11,11 0 1,0 82.8,26.1 A9,9 0 1,1 74.1,13.2 A11,11 0 0,0 72,13 Z"/>
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M50,18 L50,58 L22,58 Z"/>
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M55,32 L55,58 L76,58 Z"/>
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M12,61 L88,61 L81,74 Q75,79 66,79 L34,79 Q24,78 19,74 Z"/>
+              <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5"
+                  android:strokeLineCap="round" android:fillColor="#00000000"
+                  android:pathData="M12,86 Q25,80 38,86 T64,86 T88,86"/>
+          </vector>
+          XML
+          sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_vakit.xml
+
+          D=android/app/src/main/java/com/orjinaladam/katarcuzdani
+          HAS_NATIVE=0
+          if ls ../native/*.java >/dev/null 2>&1; then
+            mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
+            sed -i 's/R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g; s/android.R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g' $D/*.java || true
+          fi
+          mkdir -p android/app/src/main/res/raw
+          if [ -f ../ezan.mp3 ]; then
+            cp ../ezan.mp3 android/app/src/main/res/raw/ezan.mp3
+            cp ../ezan.mp3 www/ezan.mp3
+          elif [ -f ../native/ezan.mp3 ]; then
+            cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
+            cp ../native/ezan.mp3 www/ezan.mp3
+          fi
+          cat > snd.py <<'PY'
+          import wave, struct, math, sys
+          R = 22050
+          D = 2.7
+          n = int(R * D)
+          buf = [0.0] * n
+          for t0, base in ((0.0, 660), (0.55, 880)):
+              for i in range(int(t0 * R), n):
+                  t = i / R - t0
+                  v = 0.0
+                  for m, a, dc in ((1, 0.5, 2.6), (1.5, 0.3, 3.4), (2, 0.15, 4.8)):
+                      v += a * math.sin(2 * math.pi * base * m * t) * math.exp(-dc * t)
+                  buf[i] += v * min(1.0, t * 80)
+          w = wave.open(sys.argv[1], 'wb')
+          w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
+          w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x * 0.8)) * 30000)) for x in buf))
+          w.close()
+          PY
+          python3 snd.py android/app/src/main/res/raw/bildirim.wav || echo "Bildirim sesi uretilemedi"
+          cp android/app/src/main/res/raw/bildirim.wav www/bildirim.wav 2>/dev/null || true
+
+          npx cap sync android
+
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vakit"/><meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/colorPrimary"/></application>#' android/app/src/main/AndroidManifest.xml
+          if [ "$HAS_NATIVE" = "1" ]; then
+            sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
+          fi
+
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "2.0.2"/' android/app/build.gradle
+          KS=$(ls ../*.keystore 2>/dev/null | head -1)
+          if [ -n "$KS" ]; then mkdir -p ~/.android && cp "$KS" ~/.android/debug.keystore && echo "Sabit imza anahtari kullanildi: $KS"; else echo "UYARI: .keystore dosyasi yok, her derleme farkli imzalanir"; fi
+          cd android && chmod +x gradlew
+          if ! ./gradlew assembleDebug; then
+            echo "Derleme basarisiz, ses eklentisi olmadan tekrar deneniyor"
+            cd .. && npm uninstall @capacitor-community/text-to-speech --legacy-peer-deps && npx cap sync android && cd android && ./gradlew assembleDebug
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cebimde-katar-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Imzali surum
+        if: env.KS_B64 != ''
+        continue-on-error: true
+        working-directory: app/android
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export KS_PATH="$RUNNER_TEMP/release.jks"
+          printf '%s\n' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
+          ./gradlew bundleRelease assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cebimde-katar-release
+          path: |
+            app/android/app/build/outputs/bundle/release/app-release.aab
+            app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: ignore
+          
