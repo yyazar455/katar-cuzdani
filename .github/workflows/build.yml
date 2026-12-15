@@ -107,14 +107,29 @@ jobs:
             mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
             sed -i 's/R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g; s/android.R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g' $D/*.java || true
           fi
+
+          # Ezan sesi (buyuk/kucuk harf duyarsiz yakala ve hem raw hem www icine koy)
           mkdir -p android/app/src/main/res/raw
-          if [ -f ../ezan.mp3 ]; then
-            cp ../ezan.mp3 android/app/src/main/res/raw/ezan.mp3
-            cp ../ezan.mp3 www/ezan.mp3
-          elif [ -f ../native/ezan.mp3 ]; then
-            cp ../native/ezan.mp3 android/app/src/main/res/raw/ezan.mp3
-            cp ../native/ezan.mp3 www/ezan.mp3
+          EZAN_SRC=$(find .. -maxdepth 2 -iname "*ezan*.mp3" | head -1)
+          if [ -n "$EZAN_SRC" ]; then
+            echo "Ezan dosyasi bulundu: $EZAN_SRC"
+            cp "$EZAN_SRC" android/app/src/main/res/raw/ezan.mp3
+            cp "$EZAN_SRC" www/ezan.mp3
+          else
+            echo "UYARI: Repoda ezan.mp3 bulunamadi!"
           fi
+
+          # index.html icindeki bildirim kanali ID'sini ve ses dosyasini otomatik guncelle
+          python3 - <<'PY'
+          import re
+          p = "www/index.html"
+          s = open(p, encoding="utf-8").read()
+          s = re.sub(r"(['\"])vakit_ezan[^'\"]*\1", r"\1vakit_ezan_v5\1", s)
+          s = re.sub(r"sound\s*:\s*['\"](?:res://raw/)?ezan(?:\.mp3)?['\"]", "sound: 'ezan.mp3'", s)
+          open(p, "w", encoding="utf-8").write(s)
+          print("index.html bildirim kanali v5 olarak guncellendi")
+          PY
+
           cat > snd.py <<'PY'
           import wave, struct, math, sys
           R = 22050
