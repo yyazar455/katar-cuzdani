@@ -1,9 +1,11 @@
-# ezan-check-v1
+# ezan-pcm-wav-v2
 name: APK Derle
 on: [workflow_dispatch, push]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
       KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -111,13 +113,15 @@ jobs:
             mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
             sed -i 's/R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g; s/android.R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g' $D/*.java || true
           fi
-          # Ezan sesi (buyuk/kucuk harf duyarsiz bulur, yoksa derlemeyi durdurur)
+          # Ezan sesi: Android bildirim motorunun kesin calmasi icin 28 sn 16-bit PCM WAV formatina donusturulur
           mkdir -p android/app/src/main/res/raw
           EZAN_FILE=$(find .. -maxdepth 2 -iname "ezan.mp3" | head -1)
           if [ -n "$EZAN_FILE" ]; then
-            cp "$EZAN_FILE" android/app/src/main/res/raw/ezan.mp3
             cp "$EZAN_FILE" www/ezan.mp3
-            echo "OK: Ezan sesi eklendi -> $EZAN_FILE"
+            ffmpeg -y -i "$EZAN_FILE" -vn -map_metadata -1 -t 28 -ar 22050 -ac 1 -c:a pcm_s16le android/app/src/main/res/raw/ezan_sesi.wav
+            ls -lh android/app/src/main/res/raw/ezan_sesi.wav
+            ffmpeg -y -i "$EZAN_FILE" -vn -map_metadata -1 -t 12 -af "afade=t=out:st=10:d=2" -ar 22050 -ac 1 -c:a pcm_s16le android/app/src/main/res/raw/ezan_kisa.wav || cp android/app/src/main/res/raw/ezan_sesi.wav android/app/src/main/res/raw/ezan_kisa.wav
+            echo "OK: Ezan sesi PCM WAV formatina cevrildi -> $EZAN_FILE"
           else
             echo "HATA: Repoda ezan.mp3 bulunamadi! Lutfen ezan.mp3 dosyasini repoya yukleyin."
             exit 1
@@ -152,9 +156,15 @@ jobs:
             sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           fi
 
-          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "2.0.2"/' android/app/build.gradle
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "2.1.0"/' android/app/build.gradle
           KS=$(ls ../*.keystore 2>/dev/null | head -1)
-          if [ -n "$KS" ]; then mkdir -p ~/.android && cp "$KS" ~/.android/debug.keystore && echo "Sabit imza anahtari kullanildi: $KS"; else echo "UYARI: .keystore dosyasi yok, her derleme farkli imzalanir"; fi
+          if [ -z "$KS" ]; then
+            echo "Imza anahtari yok, uretiliyor ve repoya kaydediliyor"
+            keytool -genkeypair -keystore ../debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Android Debug,O=Android,C=US"
+            KS=../debug.keystore
+            (cd .. && git config user.name "github-actions" && git config user.email "actions@github.com" && git add debug.keystore && git commit -m "Sabit imza anahtari eklendi" && git push) || echo "Anahtar repoya kaydedilemedi"
+          fi
+          mkdir -p ~/.android && cp "$KS" ~/.android/debug.keystore && echo "Sabit imza anahtari kullanildi: $KS"
           cd android && chmod +x gradlew
           if ! ./gradlew assembleDebug; then
             echo "Derleme basarisiz, ses eklentisi olmadan tekrar deneniyor"
@@ -164,6 +174,15 @@ jobs:
         with:
           name: cebimde-katar-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Surum yayinla
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -o 'versionName "[^"]*"' app/android/app/build.gradle | head -1 | sed 's/versionName "//; s/"//')
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk katar-rehberi.apk
+          gh release delete "v$V" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "v$V" katar-rehberi.apk --title "Katar Rehberi $V" --notes "Otomatik derleme #${{ github.run_number }}" --latest
       - name: Imzali surum
         if: env.KS_B64 != ''
         continue-on-error: true
