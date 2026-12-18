@@ -42,7 +42,12 @@ jobs:
       - name: Web dosyalarını www klasörüne kopyala
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ ! -f "www/index.html" ]; then
+            echo "Hata: ne kök dizinde ne de www/ içinde index.html bulunamadı!"
+            exit 1
+          fi
 
       - name: Android projesini oluştur veya senkronize et
         run: |
