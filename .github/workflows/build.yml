@@ -32,8 +32,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Paketleri kur
-        run: npm install
+      - name: Capacitor projesini ve paketleri hazırla
+        run: |
+          if [ ! -f "package.json" ]; then
+            npm init -y
+          fi
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capacitor/app @capacitor-community/text-to-speech
+
+      - name: Web dosyalarını www klasörüne kopyala
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Android projesini oluştur veya senkronize et
+        run: |
+          if [ ! -f "capacitor.config.json" ]; then
+            npx cap init "Katar Rehberi" "com.orjinaladam.katarcuzdani" --web-dir=www
+          fi
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
 
       - name: Ses dosyalarını hazırla
         run: |
@@ -42,14 +61,6 @@ jobs:
             ffmpeg -y -i ezan.mp3 -ar 44100 -ac 1 android/app/src/main/res/raw/ezan_sesi.wav
             ffmpeg -y -i ezan.mp3 -t 12 -af "afade=t=out:st=10:d=2" -ar 44100 -ac 1 android/app/src/main/res/raw/ezan_kisa.wav
           fi
-
-      - name: Web dosyalarını www klasörüne kopyala
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-
-      - name: Capacitor Android senkronize et
-        run: npx cap sync android
 
       - name: Keystore çöz
         if: env.KEYSTORE_BASE64 != ''
