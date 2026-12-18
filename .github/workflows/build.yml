@@ -37,15 +37,17 @@ jobs:
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capacitor/app @capacitor-community/text-to-speech
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6 @capacitor-community/text-to-speech@5
 
       - name: Web dosyalarını www klasörüne kopyala
         run: |
           mkdir -p www
           if [ -f "index.html" ]; then
             cp index.html www/index.html
-          elif [ ! -f "www/index.html" ]; then
-            echo "Hata: ne kök dizinde ne de www/ içinde index.html bulunamadı!"
+          elif [ -f "Index.html" ]; then
+            cp Index.html www/index.html
+          else
+            echo "Hata: index.html veya Index.html bulunamadı!"
             exit 1
           fi
 
@@ -59,6 +61,13 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Sabit imza anahtarını (debug.keystore) kopyala
+        run: |
+          if [ -f "debug.keystore" ]; then
+            mkdir -p ~/.android
+            cp debug.keystore ~/.android/debug.keystore
+          fi
+
       - name: Ses dosyalarını hazırla
         run: |
           mkdir -p android/app/src/main/res/raw
@@ -67,49 +76,21 @@ jobs:
             ffmpeg -y -i ezan.mp3 -t 12 -af "afade=t=out:st=10:d=2" -ar 44100 -ac 1 android/app/src/main/res/raw/ezan_kisa.wav
           fi
 
-      - name: Keystore çöz
-        if: env.KEYSTORE_BASE64 != ''
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
-
-      - name: APK Derle (İmzalı Release)
+      - name: APK Derle
         working-directory: android
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          if [ -f "app/release.keystore" ]; then
-            ./gradlew assembleRelease \
-              -Pandroid.injected.signing.store.file=$(pwd)/app/release.keystore \
-              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-          else
-            ./gradlew assembleDebug
-          fi
-
-      - name: Çıktı dosyasını belirle
-        id: apk
-        run: |
-          if [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
-            echo "path=android/app/build/outputs/apk/release/app-release.apk" >> $GITHUB_OUTPUT
-          else
-            echo "path=android/app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_OUTPUT
-          fi
+          ./gradlew assembleDebug
 
       - name: APK'yı Artifact olarak yükle
         uses: actions/upload-artifact@v4
         with:
           name: KatarRehberi-APK
-          path: ${{ steps.apk.outputs.path }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: GitHub Release oluştur ve APK ekle
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2.2.0-${{ github.run_number }}
           name: Katar Rehberi v2.2.0
-          files: ${{ steps.apk.outputs.path }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
