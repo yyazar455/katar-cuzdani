@@ -1,204 +1,99 @@
-# ezan-pcm-wav-v2
 name: APK Derle
-on: [workflow_dispatch, push]
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-      KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 kur
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-java@v4
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: APK olustur
+
+      - name: FFmpeg kur
         run: |
-          mkdir app && cd app
-          npm init -y
-          npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8
-          npm i -D @capacitor/assets
-          npm i @capacitor-community/text-to-speech --legacy-peer-deps || echo "TTS eklentisi kurulamadi, devam ediliyor"
-          SRC=""; BT=0
-          for f in ../*.html; do T=$(git -C .. log -1 --format=%ct -- "$(basename "$f")" 2>/dev/null || echo 0); if [ "${T:-0}" -ge "$BT" ]; then BT=${T:-0}; SRC="$f"; fi; done
-          echo "Kullanilan dosya: $SRC"
-          tail -c 300 "$SRC" | grep -q "</html>" || { echo "HATA: html dosyasi eksik yuklenmis, sonunda </html> yok"; exit 1; }
-          mkdir www && cp "$SRC" www/index.html
-          printf '{"appId":"com.orjinaladam.katarcuzdani","appName":"Katar Rehberi","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true},"LocalNotifications":{"smallIcon":"ic_stat_vakit","iconColor":"#14738f"}}}' > capacitor.config.json
-          npx cap add android
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
 
-          # Simge (varsa)
-          if ls ../assets/*.png >/dev/null 2>&1; then
-            mkdir assets && cp ../assets/*.png assets/
-            npx capacitor-assets generate --android || echo "Simge uretilemedi, varsayilan kullanilacak"
-          else
-            echo "assets/*.png yok, uretilen bayrak simgesi kullanilacak"
-            NOASSETS=1
-          fi
-          cat > icon.py <<'PY'
-          import math, os, sys
-          from PIL import Image, ImageDraw
-          BG='#0c4256'
-          def art(S,k):
-              W=S*4
-              im=Image.new('RGB',(W,W),BG);d=ImageDraw.Draw(im)
-              def P(x,y):return (W/2+(x-50)*k*W/100, W/2+(y-50)*k*W/100)
-              def R(r):return r*k*W/100
-              gold='#e9b94a';light='#f7dc8a'
-              cx,cy=P(72,24);r=R(11);d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=gold)
-              hx,hy=P(76,21.5);hr=R(9);d.ellipse([hx-hr,hy-hr,hx+hr,hy+hr],fill=BG)
-              d.polygon([P(50,20),P(50,58),P(24,58)],fill=gold)
-              d.polygon([P(55,34),P(55,58),P(74,58)],fill=light)
-              d.line([P(50,20),P(50,60)],fill=light,width=max(2,int(R(1.6))))
-              d.polygon([P(14,60),P(86,60),P(80,72),P(70,77),P(34,77),P(20,72)],fill=gold)
-              pts=[P(12+i,84+2.6*math.sin(i/76*6*math.pi)) for i in range(0,77)]
-              d.line(pts,fill='#7fd0e6',width=max(2,int(R(2.6))),joint='curve')
-              return im.resize((S,S),Image.LANCZOS)
-          def mask(im,kind):
-              S=im.size[0];m=Image.new('L',(S*4,S*4),0);d=ImageDraw.Draw(m)
-              if kind=='round':d.ellipse([0,0,S*4-1,S*4-1],fill=255)
-              else:d.rounded_rectangle([0,0,S*4-1,S*4-1],radius=int(S*4*0.22),fill=255)
-              m=m.resize((S,S),Image.LANCZOS);o=im.convert('RGBA');o.putalpha(m);return o
-          base=sys.argv[1]
-          sizes={'mdpi':(48,108),'hdpi':(72,162),'xhdpi':(96,216),'xxhdpi':(144,324),'xxxhdpi':(192,432)}
-          for n,(l,f) in sizes.items():
-              dd=os.path.join(base,'mipmap-'+n)
-              if not os.path.isdir(dd):os.makedirs(dd)
-              mask(art(l,0.86),'sq').save(os.path.join(dd,'ic_launcher.png'))
-              mask(art(l,0.86),'round').save(os.path.join(dd,'ic_launcher_round.png'))
-              art(f,0.62).convert('RGBA').save(os.path.join(dd,'ic_launcher_foreground.png'))
-          print('ok')
-          PY
-          if [ "$NOASSETS" = "1" ]; then
-            pip install --break-system-packages -q pillow || true
-            python3 icon.py android/app/src/main/res || echo "Simge uretilemedi, varsayilan kullanilacak"
-            sed -i 's/#FFFFFF/#0C4256/I' android/app/src/main/res/values/ic_launcher_background.xml || true
-          fi
+      - name: Paketleri kur
+        run: npm install
 
-          # Durum cubugu beyaz logo ikonu (yelkenli + hilal + dalga silueti)
-          mkdir -p android/app/src/main/res/drawable
-          cat > android/app/src/main/res/drawable/ic_stat_vakit.xml <<'XML'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="24dp" android:height="24dp"
-              android:viewportWidth="100" android:viewportHeight="100">
-              <path android:fillColor="#FFFFFFFF"
-                  android:pathData="M72,13 A11,11 0 1,0 82.8,26.1 A9,9 0 1,1 74.1,13.2 A11,11 0 0,0 72,13 Z"/>
-              <path android:fillColor="#FFFFFFFF"
-                  android:pathData="M50,18 L50,58 L22,58 Z"/>
-              <path android:fillColor="#FFFFFFFF"
-                  android:pathData="M55,32 L55,58 L76,58 Z"/>
-              <path android:fillColor="#FFFFFFFF"
-                  android:pathData="M12,61 L88,61 L81,74 Q75,79 66,79 L34,79 Q24,78 19,74 Z"/>
-              <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.5"
-                  android:strokeLineCap="round" android:fillColor="#00000000"
-                  android:pathData="M12,86 Q25,80 38,86 T64,86 T88,86"/>
-          </vector>
-          XML
-          sed -i 's/^          //' android/app/src/main/res/drawable/ic_stat_vakit.xml
-
-          # Native Java (varsa) + servis/receiver sadece Java varsa eklenir
-          D=android/app/src/main/java/com/orjinaladam/katarcuzdani
-          HAS_NATIVE=0
-          if ls ../native/*.java >/dev/null 2>&1; then
-            mkdir -p $D && cp ../native/*.java $D/ && HAS_NATIVE=1
-            sed -i 's/R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g; s/android.R.drawable.ic_dialog_info/R.drawable.ic_stat_vakit/g' $D/*.java || true
-          fi
-          # Ezan sesi: Android bildirim motorunun kesin calmasi icin 28 sn 16-bit PCM WAV formatina donusturulur
+      - name: Ses dosyalarını hazırla
+        run: |
           mkdir -p android/app/src/main/res/raw
-          EZAN_FILE=$(find .. -maxdepth 2 -iname "ezan.mp3" | head -1)
-          if [ -n "$EZAN_FILE" ]; then
-            cp "$EZAN_FILE" www/ezan.mp3
-            ffmpeg -y -i "$EZAN_FILE" -vn -map_metadata -1 -t 28 -ar 22050 -ac 1 -c:a pcm_s16le android/app/src/main/res/raw/ezan_sesi.wav
-            ls -lh android/app/src/main/res/raw/ezan_sesi.wav
-            ffmpeg -y -i "$EZAN_FILE" -vn -map_metadata -1 -t 12 -af "afade=t=out:st=10:d=2" -ar 22050 -ac 1 -c:a pcm_s16le android/app/src/main/res/raw/ezan_kisa.wav || cp android/app/src/main/res/raw/ezan_sesi.wav android/app/src/main/res/raw/ezan_kisa.wav
-            echo "OK: Ezan sesi PCM WAV formatina cevrildi -> $EZAN_FILE"
-          else
-            echo "HATA: Repoda ezan.mp3 bulunamadi! Lutfen ezan.mp3 dosyasini repoya yukleyin."
-            exit 1
-          fi
-          # Yumusak bildirim sesi uret (raw ve www)
-          cat > snd.py <<'PY'
-          import wave, struct, math, sys
-          R = 22050
-          D = 2.7
-          n = int(R * D)
-          buf = [0.0] * n
-          for t0, base in ((0.0, 660), (0.55, 880)):
-              for i in range(int(t0 * R), n):
-                  t = i / R - t0
-                  v = 0.0
-                  for m, a, dc in ((1, 0.5, 2.6), (1.5, 0.3, 3.4), (2, 0.15, 4.8)):
-                      v += a * math.sin(2 * math.pi * base * m * t) * math.exp(-dc * t)
-                  buf[i] += v * min(1.0, t * 80)
-          w = wave.open(sys.argv[1], 'wb')
-          w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
-          w.writeframes(b''.join(struct.pack('<h', int(max(-1, min(1, x * 0.8)) * 30000)) for x in buf))
-          w.close()
-          PY
-          python3 snd.py android/app/src/main/res/raw/bildirim.wav || echo "Bildirim sesi uretilemedi"
-          cp android/app/src/main/res/raw/bildirim.wav www/bildirim.wav 2>/dev/null || true
-
-          npx cap sync android
-
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vakit"/><meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/colorPrimary"/></application>#' android/app/src/main/AndroidManifest.xml
-          if [ "$HAS_NATIVE" = "1" ]; then
-            sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
+          if [ -f "ezan.mp3" ]; then
+            ffmpeg -y -i ezan.mp3 -ar 44100 -ac 1 android/app/src/main/res/raw/ezan_sesi.wav
+            ffmpeg -y -i ezan.mp3 -t 12 -af "afade=t=out:st=10:d=2" -ar 44100 -ac 1 android/app/src/main/res/raw/ezan_kisa.wav
           fi
 
-          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "2.1.0"/' android/app/build.gradle
-          KS=$(ls ../*.keystore 2>/dev/null | head -1)
-          if [ -z "$KS" ]; then
-            echo "Imza anahtari yok, uretiliyor ve repoya kaydediliyor"
-            keytool -genkeypair -keystore ../debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Android Debug,O=Android,C=US"
-            KS=../debug.keystore
-            (cd .. && git config user.name "github-actions" && git config user.email "actions@github.com" && git add debug.keystore && git commit -m "Sabit imza anahtari eklendi" && git push) || echo "Anahtar repoya kaydedilemedi"
-          fi
-          mkdir -p ~/.android && cp "$KS" ~/.android/debug.keystore && echo "Sabit imza anahtari kullanildi: $KS"
-          cd android && chmod +x gradlew
-          if ! ./gradlew assembleDebug; then
-            echo "Derleme basarisiz, ses eklentisi olmadan tekrar deneniyor"
-            cd .. && npm uninstall @capacitor-community/text-to-speech --legacy-peer-deps && npx cap sync android && cd android && ./gradlew assembleDebug
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: cebimde-katar-apk
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Surum yayinla
-        continue-on-error: true
+      - name: Web dosyalarını www klasörüne kopyala
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
+      - name: Capacitor Android senkronize et
+        run: npx cap sync android
+
+      - name: Keystore çöz
+        if: env.KEYSTORE_BASE64 != ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          V=$(grep -o 'versionName "[^"]*"' app/android/app/build.gradle | head -1 | sed 's/versionName "//; s/"//')
-          cp app/android/app/build/outputs/apk/debug/app-debug.apk katar-rehberi.apk
-          gh release delete "v$V" --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create "v$V" katar-rehberi.apk --title "Katar Rehberi $V" --notes "Otomatik derleme #${{ github.run_number }}" --latest
-      - name: Imzali surum
-        if: env.KS_B64 != ''
-        continue-on-error: true
-        working-directory: app/android
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+
+      - name: APK Derle (İmzalı Release)
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-          export KS_PATH="$RUNNER_TEMP/release.jks"
-          printf '%s\n' "android {" "  signingConfigs { release { storeFile file(System.getenv('KS_PATH')); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASS') } }" "  buildTypes { release { signingConfig signingConfigs.release } }" "}" >> app/build.gradle
-          ./gradlew bundleRelease assembleRelease
-      - uses: actions/upload-artifact@v4
+          chmod +x gradlew
+          if [ -f "app/release.keystore" ]; then
+            ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file=$(pwd)/app/release.keystore \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          else
+            ./gradlew assembleDebug
+          fi
+
+      - name: Çıktı dosyasını belirle
+        id: apk
+        run: |
+          if [ -f "android/app/build/outputs/apk/release/app-release.apk" ]; then
+            echo "path=android/app/build/outputs/apk/release/app-release.apk" >> $GITHUB_OUTPUT
+          else
+            echo "path=android/app/build/outputs/apk/debug/app-debug.apk" >> $GITHUB_OUTPUT
+          fi
+
+      - name: APK'yı Artifact olarak yükle
+        uses: actions/upload-artifact@v4
         with:
-          name: cebimde-katar-release
-          path: |
-            app/android/app/build/outputs/bundle/release/app-release.aab
-            app/android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: ignore
-          
+          name: KatarRehberi-APK
+          path: ${{ steps.apk.outputs.path }}
+
+      - name: GitHub Release oluştur ve APK ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.2.0-${{ github.run_number }}
+          name: Katar Rehberi v2.2.0
+          files: ${{ steps.apk.outputs.path }}
