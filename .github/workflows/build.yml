@@ -116,6 +116,7 @@ jobs:
           fi
           # Ezan sesi: Android bildirim motorunun kesin calmasi icin 28 sn 16-bit PCM WAV formatina donusturulur
           mkdir -p android/app/src/main/res/raw
+          if ! command -v ffmpeg >/dev/null 2>&1; then echo "ffmpeg kuruluyor"; sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           EZAN_FILE=$(find .. -maxdepth 2 -iname "ezan.mp3" | head -1)
           if [ -n "$EZAN_FILE" ]; then
             cp "$EZAN_FILE" www/ezan.mp3
@@ -200,4 +201,3 @@ jobs:
             app/android/app/build/outputs/bundle/release/app-release.aab
             app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: ignore
-
