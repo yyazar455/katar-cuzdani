@@ -152,13 +152,14 @@ jobs:
 
           npx cap sync android
 
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vakit"/><meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/colorPrimary"/></application>#' android/app/src/main/AndroidManifest.xml
           if [ "$HAS_NATIVE" = "1" ]; then
             sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           fi
 
-          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "2.3.1"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "2.4.0"/' android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
           KS=$(ls ../*.keystore 2>/dev/null | head -1)
           if [ -z "$KS" ]; then
             echo "Imza anahtari yok, uretiliyor ve repoya kaydediliyor"
@@ -167,6 +168,20 @@ jobs:
             (cd .. && git config user.name "github-actions" && git config user.email "actions@github.com" && git add debug.keystore && git commit -m "Sabit imza anahtari eklendi" && git push) || echo "Anahtar repoya kaydedilemedi"
           fi
           mkdir -p ~/.android && cp "$KS" ~/.android/debug.keystore && echo "Sabit imza anahtari kullanildi: $KS"
+          export KS_PATH=$(realpath "$KS")
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file(System.getenv('KS_PATH'))
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          GRADLE
           cd android && chmod +x gradlew
           if ! ./gradlew assembleDebug; then
             echo "Derleme basarisiz, ses eklentisi olmadan tekrar deneniyor"
@@ -183,8 +198,14 @@ jobs:
         run: |
           V=$(grep -o 'versionName "[^"]*"' app/android/app/build.gradle | head -1 | sed 's/versionName "//; s/"//')
           cp app/android/app/build/outputs/apk/debug/app-debug.apk katar-rehberi.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          CERT=$($BT/apksigner verify --print-certs katar-rehberi.apk 2>&1 | grep -i "SHA-256" | head -1 | sed 's/.*: //')
+          KEYFP=$(keytool -list -keystore debug.keystore -storepass android 2>/dev/null | grep -i "SHA-256\|SHA256" | head -1 | sed 's/.*: //' | tr -d ':' | tr 'A-Z' 'a-z')
+          VC=$($BT/aapt2 dump badging katar-rehberi.apk 2>/dev/null | grep -o "versionCode='[0-9]*'" | head -1)
+          if [ "$CERT" = "$KEYFP" ]; then SIG="depodaki anahtarla imzali (eslesti)"; else SIG="UYARI: depo anahtariyla ESLESMEDI"; fi
+          echo "Imza: $CERT | $SIG | $VC"
           gh release delete "v$V" --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create "v$V" katar-rehberi.apk --title "Katar Rehberi $V" --notes "Otomatik derleme #${{ github.run_number }}" --latest
+          gh release create "v$V" katar-rehberi.apk --title "Katar Rehberi $V" --notes "Otomatik derleme #${{ github.run_number }}. Imza SHA-256: $CERT. $SIG. $VC" --latest
       - name: Imzali surum
         if: env.KS_B64 != ''
         continue-on-error: true
