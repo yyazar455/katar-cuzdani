@@ -152,13 +152,13 @@ jobs:
 
           npx cap sync android
 
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/></manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_vakit"/><meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/colorPrimary"/></application>#' android/app/src/main/AndroidManifest.xml
           if [ "$HAS_NATIVE" = "1" ]; then
             sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           fi
 
-          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "2.5.0"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "2.5.1"/' android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
           KS=$(ls ../*.keystore 2>/dev/null | head -1)
           if [ -z "$KS" ]; then
@@ -222,4 +222,3 @@ jobs:
             app/android/app/build/outputs/bundle/release/app-release.aab
             app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: ignore
-
