@@ -31,7 +31,6 @@ jobs:
           npm i @capacitor-community/text-to-speech --legacy-peer-deps || echo "TTS eklentisi kurulamadi, devam ediliyor"
           npm i @capacitor/app@8 --legacy-peer-deps || echo "App eklentisi kurulamadi, devam ediliyor"
           npm i @capacitor/haptics@8 --legacy-peer-deps || echo "Haptics eklentisi kurulamadi, devam ediliyor"
-          npm i @capacitor-mlkit/translation@8 --legacy-peer-deps || echo "Ceviri eklentisi kurulamadi, devam ediliyor"
           SRC=""; BT=0
           for f in ../*.html; do T=$(git -C .. log -1 --format=%ct -- "$(basename "$f")" 2>/dev/null || echo 0); if [ "${T:-0}" -ge "$BT" ]; then BT=${T:-0}; SRC="$f"; fi; done
           echo "Kullanilan dosya: $SRC"
@@ -166,7 +165,7 @@ jobs:
             sed -i 's#</application>#<service android:name=".VakitService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_times_countdown"/></service><receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver></application>#' android/app/src/main/AndroidManifest.xml
           fi
 
-          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "2.9.0"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "2.9.3"/' android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
           KS=$(ls ../*.keystore 2>/dev/null | head -1)
           if [ -z "$KS" ]; then
@@ -192,12 +191,8 @@ jobs:
           GRADLE
           cd android && chmod +x gradlew
           if ! ./gradlew assembleDebug; then
-            echo "Derleme basarisiz, ceviri eklentisi olmadan tekrar deneniyor"
-            cd .. && npm uninstall @capacitor-mlkit/translation --legacy-peer-deps && npx cap sync android && cd android
-            if ! ./gradlew assembleDebug; then
-              echo "Yine basarisiz, ses eklentileri olmadan tekrar deneniyor"
-              cd .. && npm uninstall @capacitor-community/text-to-speech @capacitor/app @capacitor/haptics --legacy-peer-deps && npx cap sync android && cd android && ./gradlew assembleDebug
-            fi
+            echo "Derleme basarisiz, ses eklentisi olmadan tekrar deneniyor"
+            cd .. && npm uninstall @capacitor-community/text-to-speech @capacitor/app @capacitor/haptics --legacy-peer-deps && npx cap sync android && cd android && ./gradlew assembleDebug
           fi
       - uses: actions/upload-artifact@v4
         with:
