@@ -175,7 +175,7 @@ jobs:
             echo "Yerel ezan kodu atlandi (Java dosyalari ya da ezan sesi bulunamadi)"
           fi
 
-          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "3.3.0"/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode ${{ github.run_number }}/; s/versionName "[^"]*"/versionName "3.3.1"/' android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
           KS=$(ls ../*.keystore 2>/dev/null | head -1)
           if [ -z "$KS" ]; then
